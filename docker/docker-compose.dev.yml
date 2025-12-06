@@ -1,0 +1,67 @@
+services:
+  postgresql-database:
+    container_name: fwrn-database-dev
+    environment:
+      POSTGRES_USER: fwrn-dev
+    volumes:
+      - database-dev:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U fwrn-dev -d fwrn-dev
+
+  alembic-migrations:
+    container_name: fwrn-migrations-dev
+    command: poetry run alembic upgrade head && exit 0
+    env_file:
+      - ../backend/env/.env.dev
+    depends_on:
+      postgresql-database:
+        condition: service_healthy
+
+  fastapi-backend:
+    container_name: fwrn-backend-dev
+    restart: unless-stopped
+    ports:
+      - 8000:8000
+    build:
+      context: ../backend
+      dockerfile: ./docker/dev.Dockerfile
+    env_file:
+      - ../backend/env/.env.dev
+    secrets:
+      - database-url
+      - session-middleware-secret-key
+      - jwt-secret-key
+      - discord-client-secret
+      - gh-client-secret
+    volumes:
+      - ../backend/src:/app/src
+      - ../backend/logs:/app/logs
+    healthcheck:
+      test: curl --fail http://localhost:8000/api/v1/health || exit 1
+      interval: 3s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    depends_on:
+      postgresql-database:
+        condition: service_healthy
+      alembic-migrations:
+        condition: service_completed_successfully
+
+
+secrets:
+  database-url:
+    file: ../backend/secrets/dev/database-url
+  session-middleware-secret-key:
+    file: ../backend/secrets/dev/session-middleware-secret-key
+  jwt-secret-key:
+    file: ../backend/secrets/dev/jwt-secret-key
+  discord-client-secret:
+    file: ../backend/secrets/dev/discord-client-secret
+  gh-client-secret:
+    file: ../backend/secrets/dev/gh-client-secret
+
+
+volumes:
+  database-dev:
+    name: fwrn-database-dev

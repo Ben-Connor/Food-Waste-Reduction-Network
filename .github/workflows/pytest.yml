@@ -1,0 +1,64 @@
+name: Integration & Unit Tests
+
+env:
+  ENVIRONMENT: test
+
+  BACKEND_BASE_URL: localhost:8000/
+  FRONTEND_BASE_URL: localhost:3000/
+
+  PYTHONUNBUFFERED: 1
+
+  DATABASE_URL: sqlite://
+
+on:
+    pull_request:
+        types:
+            - opened
+            - synchronize
+            - reopened
+    push:
+        branches:
+            - dev
+            - prod
+
+jobs:
+    pytest:
+        runs-on: ubuntu-latest
+        services:
+            docker:
+                image: docker:28-dind
+                options: >-
+                    --privileged
+                    --health-cmd "docker info"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v5
+
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: 3.13
+
+            - name: Install Poetry
+              run: |
+                  curl -sSL https://install.python-poetry.org | python3 -
+
+            - name: Install dependencies
+              run: |
+                  cd backend
+                  poetry install
+
+            - name: Export secrets
+              uses: oNaiPs/secrets-to-env-action@v1.5
+              with:
+                  secrets: ${{ toJSON(secrets) }}
+
+            - name: Run pytest
+              env:
+                  TESTCONTAINERS_RYUK_DISABLED: true
+              run: |
+                  cd backend
+                  make test

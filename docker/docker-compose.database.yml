@@ -1,0 +1,57 @@
+services:
+  postgresql-database:
+    image: postgres:18
+    container_name: fwrn-database
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: fwrn
+      POSTGRES_PASSWORD: ce|vmf=FC4zI_J5ZzY
+    volumes:
+      - fwrn-database:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U fwrn -d fwrn
+      interval: 1s
+      timeout: 3s
+      retries: 10
+      start_period: 1s
+
+  alembic-migrations:
+    container_name: fwrn-migrations
+    restart: on-failure
+    tty: true
+    build:
+      context: ../backend
+      dockerfile: ./docker/alembic.Dockerfile
+    env_file:
+      - ../backend/env/.env.alembic
+    secrets:
+      - database-url
+      - session-middleware-secret-key
+      - jwt-secret-key
+      - discord-client-secret
+      - gh-client-secret
+    volumes:
+      - ../backend/alembic/versions:/app/alembic/versions
+    depends_on:
+      postgresql-database:
+        condition: service_healthy
+
+
+secrets:
+  database-url:
+    file: ../backend/secrets/alembic/database-url
+  session-middleware-secret-key:
+    file: ../backend/secrets/alembic/session-middleware-secret-key
+  jwt-secret-key:
+    file: ../backend/secrets/alembic/jwt-secret-key
+  discord-client-secret:
+    file: ../backend/secrets/alembic/discord-client-secret
+  gh-client-secret:
+    file: ../backend/secrets/alembic/gh-client-secret
+
+
+volumes:
+  fwrn-database:
+    name: fwrn-database
