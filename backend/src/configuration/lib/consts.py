@@ -53,6 +53,4 @@ LOCAL_ENVIRONMENTS = (Environment.TEST,)
 
 LOG_FILE_PATH = Path("./logs/log.jsonl")
 
-FWRN_ATOMIC_HANDLER_NAMES = cast(
-    list[FWRNAtomicHandlerName], list(FWRNAtomicHandlerName)
-)
+FWRN_ATOMIC_HANDLER_NAMES = cast(list[FWRNAtomicHandlerName], list(FWRNAtomicHandlerName))
