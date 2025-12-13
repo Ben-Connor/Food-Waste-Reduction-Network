@@ -37,6 +37,7 @@ mypy = "^1.15.0"
 types-psycopg2 = "^2.9.21.20250809"
 testcontainers = { version = "^4.13.0", extras = ["postgres"] }
 pytest-sugar = "^1.1.1"
+pytest-cov = "^7.0.0"
 
 [build-system]
 requires = ["poetry-core"]
@@ -50,4 +51,12 @@ disable_error_code = ["empty-body"]
 plugins = "mypy-plugins/api_output_schema.py"
 
 [tool.pytest.ini_options]
+addopts = "--cov=src --cov-report=html"
 filterwarnings = ["ignore::DeprecationWarning:testcontainers.*"]
+
+[tool.coverage.run]
+branch = true
+omit = []
+
+[tool.coverage.report]
+fail_under = 70
