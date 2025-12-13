@@ -41,7 +41,7 @@ async def get_oauth_redirect(
 ) -> RedirectResponse:
     oauth_provider = OAUTH_PROVIDER_LOOKUP[oauth_provider_name]
     if request_session is not None:
-        authentication_session_exists = session.scalar(
+        stmt = (
             exists(AuthenticationSessionTable)
             .where(
                 and_(
@@ -51,6 +51,7 @@ async def get_oauth_redirect(
             )
             .select()
         )
+        authentication_session_exists = session.scalar(stmt)
         if authentication_session_exists:
             return RedirectResponse(url=LOGIN_REDIRECT_URL, status_code=302)
     return await oauth_provider.authorized_redirect(request)

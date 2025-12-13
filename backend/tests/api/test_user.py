@@ -18,9 +18,7 @@ def test_get_current_user(client: TestClient, user: UserTable) -> None:
     assert data.user.model_dump() == user.model_dump()
 
 
-def test_get_current_user_unauthenticated(
-    unauthenticated_client: TestClient, user: UserTable
-) -> None:
+def test_get_current_user_unauthenticated(unauthenticated_client: TestClient) -> None:
     response = unauthenticated_client.get("api/v1/user")
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -40,8 +38,7 @@ def test_patch_user_update_username(client: TestClient, user: UserTable) -> None
 
 
 def test_patch_user_no_updates(client: TestClient, user: UserTable) -> None:
-    payload = {}
-    response = client.patch("api/v1/user", json=payload)
+    response = client.patch("api/v1/user", json={})
 
     assert response.status_code == status.HTTP_200_OK
 
