@@ -3,6 +3,9 @@ test:
 mypy:
 	MYPY_FORCE_COLOR=1 poetry run mypy src tests alembic mypy-plugins --show-traceback
 
+coverage:
+	bunx http-server ./htmlcov
+
 github-upload-secrets:
 	GH_REPO="Ben-Connor/Food-Waste-Reduction-Network" ./scripts/upload-secrets.sh ./env/.env.test
 

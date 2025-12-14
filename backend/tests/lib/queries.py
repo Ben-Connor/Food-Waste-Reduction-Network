@@ -1,8 +1,10 @@
+from datetime import timezone, datetime, timedelta
+
 from sqlmodel import insert
 
 from src.database import BegunSession
-from src.database.tables import UserTable
-from src.lib.models import UserModel
+from src.database.tables import UserTable, AuthenticationSessionTable
+from src.lib.models import UserModel, AuthenticationSessionModel
 
 
 def insert_user(session: BegunSession, user_model: UserModel) -> UserTable:
@@ -20,3 +22,19 @@ def insert_user(session: BegunSession, user_model: UserModel) -> UserTable:
     if user is None:
         raise RuntimeError(f"Error inserting {user_model=}.")
     return user
+
+
+def insert_authentication_session(
+    session: BegunSession, authentication_session_model: AuthenticationSessionModel, *, user_id: int
+) -> AuthenticationSessionTable:
+    authentication_session = session.scalar(
+        insert(AuthenticationSessionTable)
+        .values(
+            expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+            user_id=user_id,
+        )
+        .returning(AuthenticationSessionTable)
+    )
+    if authentication_session is None:
+        raise RuntimeError(f"Error inserting {authentication_session_model=}.")
+    return authentication_session
