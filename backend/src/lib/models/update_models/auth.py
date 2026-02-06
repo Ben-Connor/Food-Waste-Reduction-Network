@@ -13,6 +13,7 @@ class UserUpdateModel(SQLModel):
     email_verified: datetime | None = None
     image: str | None = None
     is_active: bool | None = None
+    reputation_score: float | None = None
 
 
 class OAuthAccountUpdateModel(SQLModel):
