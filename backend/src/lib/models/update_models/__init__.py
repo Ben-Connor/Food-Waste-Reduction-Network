@@ -4,11 +4,11 @@ from .auth import (
     AuthenticationSessionUpdateModel,
 )
 
-from .rating import RatingCreate
+from .rating import RatingUpdateModel
 
 __all__ = [
     "UserUpdateModel",
     "OAuthAccountUpdateModel",
     "AuthenticationSessionUpdateModel",
-    "RatingCreate",
+    "RatingUpdateModel",
 ]
