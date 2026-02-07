@@ -1,6 +1,6 @@
 from sqlmodel import SQLModel, Field
 
-from ..lib.consts import ListingStatus
+from ..lib.consts import Allergen, ListingStatus
 
 
 class ListingUpdateModel(SQLModel):
@@ -13,6 +13,7 @@ class ListingUpdateModel(SQLModel):
     exact_pickup_location: str | None = Field(default=None, max_length=500)
     pickup_instructions: str | None = Field(default=None, max_length=1000)
     status: ListingStatus | None = None
-    allergen_info: str | None = Field(default=None, max_length=500)
+    allergens: list[Allergen] | None = Field(default=None, min_length=1)
+    allergen_notes: str | None = Field(default=None, max_length=500)
     dietary_info: str | None = Field(default=None, max_length=500)
     image_url: str | None = Field(default=None, max_length=500)

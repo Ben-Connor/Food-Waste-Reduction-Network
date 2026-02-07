@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlmodel import Field, SQLModel
+from sqlmodel import Field, SQLModel, Column
 from sqlalchemy import DateTime
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import String
 
-from .lib.consts import ListingCategory, ListingStatus
+from .lib.consts import Allergen, ListingCategory, ListingStatus
 
 
 class Listing(SQLModel):
@@ -20,11 +22,13 @@ class Listing(SQLModel):
     approximate_location: str = Field(max_length=500, index=True)
     pickup_instructions: str | None = Field(default=None, max_length=1000, nullable=True)
 
-    expiry_date: datetime = Field(sa_type=DateTime(timezone=True), index=True)  # type: ignore[call-overload]
+    expiry_date: datetime = Field(sa_type=DateTime(timezone=True), index=True)
 
     status: ListingStatus = Field(default=ListingStatus.AVAILABLE, index=True)
 
-    allergen_info: str = Field(max_length=500)
+    allergens: list[Allergen] = Field(sa_column=Column(ARRAY(String)), min_length=1)
+    allergen_notes: str | None = Field(default=None, max_length=500, nullable=True)
+
     dietary_info: str | None = Field(default=None, max_length=500, nullable=True)
 
     image_url: str = Field(max_length=500)
