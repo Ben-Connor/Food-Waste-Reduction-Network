@@ -1,0 +1,18 @@
+from sqlmodel import SQLModel, Field
+
+from ..lib.consts import ListingStatus
+
+
+class ListingUpdateModel(SQLModel):
+    """Model for updating a listing (partial updates allowed)"""
+
+    title: str | None = Field(default=None, min_length=3, max_length=200)
+    description: str | None = Field(default=None, min_length=10, max_length=2000)
+    quantity_description: str | None = Field(default=None, max_length=100)
+    approximate_location: str | None = Field(default=None, max_length=500)
+    exact_pickup_location: str | None = Field(default=None, max_length=500)
+    pickup_instructions: str | None = Field(default=None, max_length=1000)
+    status: ListingStatus | None = None
+    allergen_info: str | None = Field(default=None, max_length=500)
+    dietary_info: str | None = Field(default=None, max_length=500)
+    image_url: str | None = Field(default=None, max_length=500)
