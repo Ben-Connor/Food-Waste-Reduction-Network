@@ -22,7 +22,7 @@ class Listing(SQLModel):
     approximate_location: str = Field(max_length=500, index=True)
     pickup_instructions: str | None = Field(default=None, max_length=1000, nullable=True)
 
-    expiry_date: datetime = Field(sa_type=DateTime(timezone=True), index=True)
+    expiry_date: datetime = Field(sa_column=Column(DateTime(timezone=True), index=True))
 
     status: ListingStatus = Field(default=ListingStatus.AVAILABLE, index=True)
 
