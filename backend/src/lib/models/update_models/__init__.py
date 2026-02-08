@@ -3,6 +3,7 @@ from .auth import (
     OAuthAccountUpdateModel,
     AuthenticationSessionUpdateModel,
 )
+from .listing import ListingUpdateModel
 
 from .rating import RatingUpdateModel
 
@@ -11,4 +12,5 @@ __all__ = [
     "OAuthAccountUpdateModel",
     "AuthenticationSessionUpdateModel",
     "RatingUpdateModel",
+    "ListingUpdateModel",
 ]
