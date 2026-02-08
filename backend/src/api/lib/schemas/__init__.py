@@ -3,6 +3,7 @@ from .auth import (
     OAuthAccountAPIOutputSchema,
     AuthenticationSessionAPIOutputSchema,
 )
+from .rating import RatingAPIOutputSchema, RatingAPIUpdateSchema
 from .schemas import APISchema, RequestSessionSchema
 
 
@@ -10,6 +11,8 @@ __all__ = [
     "UserAPIOutputSchema",
     "OAuthAccountAPIOutputSchema",
     "AuthenticationSessionAPIOutputSchema",
+    "RatingAPIOutputSchema",
+    "RatingAPIUpdateSchema",
     "APISchema",
     "RequestSessionSchema",
 ]
