@@ -40,5 +40,4 @@ class Allergen(StrEnum):
     SESAME = "sesame"
     SOYBEANS = "soybeans"
     SULPHITES = "sulphites"
-    NONE = "none"
     UNKNOWN = "unknown"

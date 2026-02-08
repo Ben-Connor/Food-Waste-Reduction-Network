@@ -16,7 +16,7 @@ class ListingUpdateModel(SQLModel):
     pickup_instructions: str | None = Field(default=None, max_length=1000)
     expiry_date: datetime | None = None
     status: ListingStatus | None = None
-    allergens: list[Allergen] | None = Field(default=None, min_length=1)
+    allergens: list[Allergen] | None = None
     allergen_notes: str | None = Field(default=None, max_length=500)
     dietary_info: str | None = Field(default=None, max_length=500)
     image_url: str | None = Field(default=None, max_length=500)

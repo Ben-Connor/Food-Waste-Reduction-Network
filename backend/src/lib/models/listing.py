@@ -26,7 +26,7 @@ class Listing(SQLModel):
 
     status: ListingStatus = Field(default=ListingStatus.AVAILABLE, index=True)
 
-    allergens: list[Allergen] = Field(sa_column=Column(ARRAY(String)), min_length=1)
+    allergens: list[Allergen] = Field(sa_column=Column(ARRAY(String)))
     allergen_notes: str | None = Field(default=None, max_length=500, nullable=True)
 
     dietary_info: str | None = Field(default=None, max_length=500, nullable=True)
