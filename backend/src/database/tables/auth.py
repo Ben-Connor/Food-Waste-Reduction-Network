@@ -21,9 +21,22 @@ class User(UserModel, DatabaseModel, table=True):
         back_populates="user", cascade_delete=True
     )
 
-    ratings_given: list["Rating"] = Relationship(back_populates="rater", cascade_delete=True)
+    ratings_given: list["Rating"] = Relationship(
+        back_populates="rater",
+        cascade_delete=True,
+        sa_relationship_kwargs={
+            "primaryjoin": "User.id==Rating.rater_id",
+            "foreign_keys": "Rating.rater_id",
+        },
+    )
+
     ratings_received: list["Rating"] = Relationship(
-        back_populates="rated_user", cascade_delete=True
+        back_populates="rated_user",
+        cascade_delete=True,
+        sa_relationship_kwargs={
+            "primaryjoin": "User.id==Rating.rated_user_id",
+            "foreign_keys": "Rating.rated_user_id",
+        },
     )
 
 
