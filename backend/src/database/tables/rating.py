@@ -14,5 +14,5 @@ class Rating(RatingModel, DatabaseModel, table=True):
     rater_id: int = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
     rated_user_id: int = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
 
-    rater: "User" = Relationship(back_populates="ratings_given")
-    rated_user: "User" = Relationship(back_populates="ratings_received")
+    rater: "User" = Relationship(back_populates="ratings_given", sa_relationship_kwargs={"foreign_keys": "Rating.rater_id"})
+    rated_user: "User" = Relationship(back_populates="ratings_received", sa_relationship_kwargs={"foreign_keys": "Rating.rated_user_id"})

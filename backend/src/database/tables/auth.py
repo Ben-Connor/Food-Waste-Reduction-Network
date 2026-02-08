@@ -20,8 +20,13 @@ class User(UserModel, DatabaseModel, table=True):
     authentication_session: Optional["AuthenticationSession"] = Relationship(
         back_populates="user", cascade_delete=True
     )
-    ratings_given: list["Rating"] = Relationship(back_populates="rater", cascade_delete=True)
-    ratings_received: list["Rating"] = Relationship(back_populates="rated_user", cascade_delete=True)
+    ratings_given: list["Rating"] = Relationship(back_populates="rater", cascade_delete=True, sa_relationship_kwargs={
+            "foreign_keys": "Rating.rater_id",
+        })
+    ratings_received: list["Rating"] = Relationship(back_populates="rated_user", cascade_delete=True, 
+        sa_relationship_kwargs={
+            "foreign_keys": "Rating.rated_user_id",
+        },)
 
 
 class OAuthAccount(OAuthAccountModel, DatabaseModel, table=True):
