@@ -14,7 +14,7 @@ class User(SQLModel):
     email_verified: datetime | None = Field(nullable=True, sa_type=DateTime(timezone=True))  # type: ignore[call-overload]
     image: str | None = Field(nullable=True)
     is_active: bool = Field(default=True)
-    reputation_score: float = Field(default=0)
+    reputation_score: float | None = Field(nullable=True)
 
 
 class OAuthAccount(SQLModel):
