@@ -6,7 +6,7 @@ from ....database.tables import ListingTable
 
 @api_output_schema(ListingTable)
 class ListingAPIOutputSchema(APISchema):
-    approximate_location: ExcludedField | None = None
+    approximate_location: ExcludedField = None
 
 
 class ListingAPIUpdateSchema(ListingUpdateModel, APISchema):
