@@ -1,8 +1,7 @@
 from ...lib.schemas import APISchema, ListingAPIOutputSchema
-from ...lib.consts import Allergen, ListingCategory, ListingStatus
+from ....lib.models.lib.consts import Allergen, ListingCategory, ListingStatus
 
 class PatchListingRequestSchema(APISchema):
-
     title: str | None = None
     description: str | None = None
     category: ListingCategory | None = None
