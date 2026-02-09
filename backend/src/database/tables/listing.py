@@ -14,5 +14,5 @@ class Listing(ListingModel, DatabaseModel, table=True):
     lister_id: int = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
 
     lister: "User" = Relationship(
-        back_populates="listings", sa_relationship_kwargs={"foreign_keys": "Listing.lister_id"}
+        back_populates="listings_posted", sa_relationship_kwargs={"foreign_keys": "Listing.lister_id"}
     )
