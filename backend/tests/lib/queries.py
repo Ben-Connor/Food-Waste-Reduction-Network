@@ -8,6 +8,11 @@ from src.lib.models import UserModel, AuthenticationSessionModel
 
 
 def insert_user(session: BegunSession, user_model: UserModel) -> UserTable:
+    try:
+        reputation_score = user_model.reputation_score
+    except AttributeError:
+        reputation_score = 0
+
     user = session.scalar(
         insert(UserTable)
         .values(
@@ -16,6 +21,7 @@ def insert_user(session: BegunSession, user_model: UserModel) -> UserTable:
             email_verified=user_model.email_verified,
             image=user_model.image,
             is_active=user_model.is_active,
+            reputation_score=reputation_score,
         )
         .returning(UserTable)
     )
