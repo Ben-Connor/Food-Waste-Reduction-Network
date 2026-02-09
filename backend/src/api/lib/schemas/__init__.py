@@ -15,4 +15,5 @@ __all__ = [
     "RatingAPIUpdateSchema",
     "APISchema",
     "RequestSessionSchema",
+    "ListingAPIOutputSchema"
 ]

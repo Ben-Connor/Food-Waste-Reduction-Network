@@ -7,4 +7,5 @@ __all__ = [
     "auth_router",
     "meta_router",
     "user_router",
+    "listing_router"
 ]
