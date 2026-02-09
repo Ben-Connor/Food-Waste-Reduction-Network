@@ -4,7 +4,7 @@ from .auth import (
     AuthenticationSessionAPIOutputSchema,
 )
 from .rating import RatingAPIOutputSchema, RatingAPIUpdateSchema
-from .listing import ListingAPIOutputSchema
+from .listing import ListingAPIOutputSchema, ListingAPIUpdateSchema
 from .schemas import APISchema, RequestSessionSchema
 
 
@@ -17,4 +17,5 @@ __all__ = [
     "APISchema",
     "RequestSessionSchema",
     "ListingAPIOutputSchema",
+    "ListingAPIUpdateSchema",
 ]
