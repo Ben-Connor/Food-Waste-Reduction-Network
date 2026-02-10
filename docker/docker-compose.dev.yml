@@ -48,6 +48,21 @@ services:
       alembic-migrations:
         condition: service_completed_successfully
 
+  react-frontend:
+    container_name: fwrn-frontend-dev
+    build:
+      context: ../frontend
+      dockerfile: ./docker/dev.Dockerfile
+    volumes:
+      - ../frontend/src:/app/src
+      - /app/node_modules
+    restart: on-failure
+    ports:
+      - 3000:3000
+    depends_on:
+      fastapi-backend:
+        condition: service_healthy
+
 
 secrets:
   database-url:
