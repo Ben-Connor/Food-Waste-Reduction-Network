@@ -11,6 +11,7 @@ from ...lib.models import (
 
 if TYPE_CHECKING:
     from .rating import Rating
+    from .listing import Listing
 
 
 class User(UserModel, DatabaseModel, table=True):
@@ -32,6 +33,14 @@ class User(UserModel, DatabaseModel, table=True):
         cascade_delete=True,
         sa_relationship_kwargs={
             "foreign_keys": "Rating.rated_user_id",
+        },
+    )
+
+    listings_posted: list["Listing"] = Relationship(
+        back_populates="lister",
+        cascade_delete=True,
+        sa_relationship_kwargs={
+            "foreign_keys": "Listing.lister_id",
         },
     )
 
