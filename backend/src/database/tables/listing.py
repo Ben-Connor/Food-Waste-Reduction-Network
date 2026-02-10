@@ -5,7 +5,7 @@ from ...lib.models.lib import DatabaseModel
 from ...lib.models import ListingModel
 
 if TYPE_CHECKING:
-    from .auth import User
+    from .user import User
 
 
 class Listing(ListingModel, DatabaseModel, table=True):
@@ -13,6 +13,4 @@ class Listing(ListingModel, DatabaseModel, table=True):
 
     lister_id: int = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
 
-    lister: "User" = Relationship(
-        back_populates="listings_posted"
-    )
+    lister: "User" = Relationship(back_populates="listings_posted")
