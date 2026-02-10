@@ -3,6 +3,7 @@ from datetime import datetime
 from .lib import api_output_schema
 from .schemas import APISchema
 from ....database.tables import ListingTable
+from ....lib.models.lib.consts import ListingCategory, ListingStatus, Allergen
 
 
 @api_output_schema(ListingTable)
@@ -10,18 +11,16 @@ class ListingAPIOutputSchema(APISchema):
     pass
 
 
-class ListingAPIUpdateModel(SQLModel):
-    """Model for updating a listing (partial updates allowed)"""
-
-    title: str | None = Field(default=None, min_length=3, max_length=200)
-    description: str | None = Field(default=None, min_length=10, max_length=2000)
+class ListingAPIUpdateSchema(APISchema):
+    title: str | None = None
+    description: str | None = None
     category: ListingCategory | None = None
-    quantity_description: str | None = Field(default=None, max_length=100)
-    approximate_location: str | None = Field(default=None, max_length=500)
-    pickup_instructions: str | None = Field(default=None, max_length=1000)
+    quantity_description: str | None = None
+    approximate_location: str | None = None
+    pickup_instructions: str | None = None
     expiry_date: datetime | None = None
     status: ListingStatus | None = None
     allergens: list[Allergen] | None = None
-    allergen_notes: str | None = Field(default=None, max_length=500)
-    dietary_info: str | None = Field(default=None, max_length=500)
-    image_url: str | None = Field(default=None, max_length=500)
+    allergen_notes: str | None = None
+    dietary_info: str | None = None
+    image_url: str | None = None

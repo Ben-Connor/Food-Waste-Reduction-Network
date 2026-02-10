@@ -11,8 +11,6 @@ from .lib.consts import Allergen, ListingCategory, ListingStatus
 
 
 class Listing(SQLModel):
-    """Base model for food listings"""
-
     title: str = Field(min_length=3, max_length=200, index=True)
     description: str = Field(min_length=10, max_length=2000)
     category: ListingCategory = Field(index=True)
