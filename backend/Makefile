@@ -2,6 +2,8 @@ test:
 	ENVIRONMENT=test poetry run pytest tests
 mypy:
 	MYPY_FORCE_COLOR=1 poetry run mypy src tests alembic mypy-plugins --show-traceback
+lint:
+	poetry run ruff check src tests alembic mypy-plugins
 
 coverage:
 	bunx http-server ./htmlcov
