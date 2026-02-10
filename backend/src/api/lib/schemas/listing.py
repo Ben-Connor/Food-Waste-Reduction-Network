@@ -1,11 +1,16 @@
 from datetime import datetime
 
-from sqlmodel import SQLModel, Field
+from .lib import api_output_schema
+from .schemas import APISchema
+from ....database.tables import ListingTable
 
-from ..lib.consts import Allergen, ListingCategory, ListingStatus
+
+@api_output_schema(ListingTable)
+class ListingAPIOutputSchema(APISchema):
+    pass
 
 
-class ListingUpdateModel(SQLModel):
+class ListingAPIUpdateModel(SQLModel):
     """Model for updating a listing (partial updates allowed)"""
 
     title: str | None = Field(default=None, min_length=3, max_length=200)
