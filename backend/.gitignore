@@ -5,7 +5,7 @@ env/*
 .python-version
 .pytest_cache/
 .mypy_cache/
-# logs/*
+logs/*
 secrets/*/*
 .coverage
 htmlcov/
