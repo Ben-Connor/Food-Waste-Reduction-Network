@@ -1,9 +1,8 @@
 from .auth import (
-    UserAPIOutputSchema,
     OAuthAccountAPIOutputSchema,
     AuthenticationSessionAPIOutputSchema,
 )
-from .rating import RatingAPIOutputSchema, RatingAPIUpdateSchema
+from .user import RatingAPIOutputSchema, RatingAPIUpdateSchema, UserAPIOutputSchema
 from .listing import ListingAPIOutputSchema, ListingAPIUpdateSchema
 from .schemas import APISchema, RequestSessionSchema
 

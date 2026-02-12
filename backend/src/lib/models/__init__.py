@@ -1,12 +1,13 @@
 from .auth import (
-    User as UserModel,
     OAuthAccount as OAuthAccountModel,
     AuthenticationSession as AuthenticationSessionModel,
 )
 from .listing import Listing as ListingModel
+from .user import (
+    Rating as RatingModel,
+    User as UserModel,
+)
 from .lib.consts import ListingStatus
-
-from .rating import Rating as RatingModel
 
 
 __all__ = [
