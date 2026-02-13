@@ -27,7 +27,11 @@ import { initials } from "@/lib/utils/utils"
 
 export function NavUser() {
     const { isMobile } = useSidebar()
-    const user = useUserStore(useShallow((state) => ({username: state.username, email: state.email})))
+    const user = useUserStore(useShallow((state) => ({ username: state.user?.username, email: state.user?.email })))
+
+    if (!user.username || !user.email) {
+        return null
+    }
 
     return (
         <SidebarMenu>

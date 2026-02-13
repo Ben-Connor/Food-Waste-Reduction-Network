@@ -9,17 +9,12 @@ interface UserProviderProps {
 }
 
 export const UserProvider = ({ children }: UserProviderProps) => {
-    const queryClient = useQueryClient()
-    const user = useUserStore()
+    // const setUser = useUserStore((state) => state.setUser)
 
-    const mutation = useMutation({
-        mutationFn: postUser,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [QueryKey.USER] })
-        },
-    })
-
-    useEffect(() => mutation.mutate(user), [])
+    // TODO: Implement Auth Check
+    // 1. Fetch /api/user/ on mount
+    // 2. If 200 OK -> setUser(data)
+    // 3. If 401/403 -> setUser(null)
 
     return (
         <>

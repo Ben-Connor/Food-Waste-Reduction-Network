@@ -6,7 +6,7 @@ export const UserSchema = z.object({
     updatedAt: z.coerce.date(),
     username: z.string(),
     email: z.string(),
-    passwordHash: z.string(),
+    image: z.string().optional(),
 })
 
 export const UserResponseSchema = z.object({
@@ -14,7 +14,7 @@ export const UserResponseSchema = z.object({
 })
 
 export const UserRequestSchema = z.object({
-    username: z.string(),
-    email: z.string(),
-    passwordHash: z.string(),
+    username: z.string().optional(),
+    email: z.string().optional(),
+    image: z.string().optional(),
 })
