@@ -1,5 +1,5 @@
 import { QueryKey } from "@/lib/consts"
-import { postUser } from "@/lib/queries/user"
+import { getUser } from "@/lib/queries/user"
 import { useUserStore } from "@/lib/stores/user"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ReactNode, useEffect } from "react"

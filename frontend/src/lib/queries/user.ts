@@ -1,20 +1,9 @@
-import { UserRequestSchema, UserResponseSchema } from "../schemas/api/user"
-import { BackendUser, BackendUserRequest } from "../types"
+import api from "../api"
+import { UserResponseSchema } from "../schemas/api/user"
+import { BackendUser } from "../types"
 
-export const postUser = async (user: BackendUserRequest): Promise<BackendUser> => {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/user`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(UserRequestSchema.parse(user)),
-    })
-
-    if (!response.ok) {
-        throw new Error(`Fwrn API error: ${response.statusText}`)
-    }
-
-    const json = await response.json()
+export const getUser = async (): Promise<BackendUser> => {
+    const json = await api.get("user").json()
     const parseResult = UserResponseSchema.safeParse(json)
 
     if (!parseResult.success) {
