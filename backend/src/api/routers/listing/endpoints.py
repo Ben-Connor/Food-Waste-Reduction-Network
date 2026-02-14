@@ -10,7 +10,6 @@ from ...lib.dependencies import SessionDep, UserDep
 from ....database.tables import ListingTable
 from ....database.statements import id_in_selection
 from ...lib.consts import RouterTag
-from ....lib import conditional_model_dump
 
 router = APIRouter(prefix="/listing")
 _router = APIRouter()
@@ -32,7 +31,6 @@ def update_listing(
     session: SessionDep,
     user: UserDep,
 ) -> PatchListingResponseSchema:
-    # only the lister may update their listing
     selection = select(ListingTable).where(ListingTable.id == listing_id)
     existing = session.scalar(selection)
     if existing is None:
@@ -40,7 +38,7 @@ def update_listing(
     if existing.lister_id != user.id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not allowed to modify this listing.")
 
-    values = conditional_model_dump(listing_data)
+    values = listing_data.model_dump(exclude_unset=True)
     stmt = (
         (
             update(ListingTable)

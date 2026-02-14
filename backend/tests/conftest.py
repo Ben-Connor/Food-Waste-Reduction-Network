@@ -10,7 +10,7 @@ from sqlalchemy import Engine, event
 from sqlalchemy.orm import SessionTransaction
 
 from src.database import BegunSession
-from src.database.tables import UserTable, AuthenticationSessionTable
+from src.database.tables import UserTable, AuthenticationSessionTable, ListingTable
 from src.api.lib.schemas import RequestSessionSchema
 from src.api import app
 from src.api.lib.dependencies import (
@@ -20,8 +20,8 @@ from src.api.lib.dependencies import (
 )
 from src.database.tables import create_tables, drop_tables
 
-from .lib.queries import insert_user, insert_authentication_session
-from .lib.consts import USER, AUTHENTICATION_SESSION
+from .lib.queries import insert_user, insert_authentication_session, insert_listing
+from .lib.consts import USER, AUTHENTICATION_SESSION, LISTING
 from .database.lib.consts import POSTGRESQL_CONTAINER_IMAGE, POSTGRESQL_CONTAINER_HEALTHCHECK
 
 
@@ -82,6 +82,11 @@ def authentication_session_fixture(
     session: BegunSession, user: UserTable
 ) -> AuthenticationSessionTable:
     return insert_authentication_session(session, AUTHENTICATION_SESSION, user_id=user.id)
+
+
+@pytest.fixture(name="listing")
+def listing_fixture(session: BegunSession, user: UserTable) -> ListingTable:
+    return insert_listing(session, LISTING, lister_id=user.id)
 
 
 @pytest.fixture(name="unauthenticated_client")
