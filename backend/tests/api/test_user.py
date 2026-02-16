@@ -1,11 +1,15 @@
 from fastapi import status
 from fastapi.testclient import TestClient
 
+from src.database.begun_session import BegunSession
 from src.api.routers.user.schemas import (
     PatchUserResponseSchema,
     GetUserResponseSchema,
 )
 from src.database.tables import UserTable
+
+from ..lib.queries import insert_user
+from ..lib.consts import USER_002
 
 
 def test_get_current_user(client: TestClient, user: UserTable) -> None:
@@ -45,3 +49,51 @@ def test_patch_user_no_updates(client: TestClient, user: UserTable) -> None:
     data = PatchUserResponseSchema.model_validate(response.json())
 
     assert data.user.model_dump() == user.model_dump()
+
+
+def test_rate_user_happy_path(client: TestClient, session: BegunSession, user: UserTable) -> None:
+    other_user = insert_user(session, USER_002)
+
+    response = client.post(f"api/v1/user/reputation/{other_user.id}", json={"rating": 5})
+    assert response.status_code == status.HTTP_200_OK
+
+    data = response.json()
+    assert data["user"]["id"] == other_user.id
+    assert data["user"]["reputation_score"] == 5
+
+
+def test_rate_user_unauthenticated(
+    unauthenticated_client: TestClient, session: BegunSession
+) -> None:
+    other_user = insert_user(session, USER_002)
+
+    response = unauthenticated_client.post(
+        f"api/v1/user/reputation/{other_user.id}",
+        json={"rating": 5},
+    )
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+
+def test_rate_user_invalid_rating_low(client: TestClient, session: BegunSession) -> None:
+    other_user = insert_user(session, USER_002)
+
+    response = client.post(f"api/v1/user/reputation/{other_user.id}", json={"rating": 0})
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+def test_rate_user_invalid_rating_high(client: TestClient, session: BegunSession) -> None:
+    other_user = insert_user(session, USER_002)
+
+    response = client.post(f"api/v1/user/reputation/{other_user.id}", json={"rating": 6})
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+def test_rate_user_self_rating_rejected(client: TestClient, user: UserTable) -> None:
+    response = client.post(f"api/v1/user/reputation/{user.id}", json={"rating": 5})
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+def test_rate_user_unknown_target_user(client: TestClient) -> None:
+    response = client.post("api/v1/user/reputation/999999999", json={"rating": 5})
+    assert response.status_code == status.HTTP_404_NOT_FOUND
