@@ -1,0 +1,55 @@
+from typing import Optional, TYPE_CHECKING
+from sqlmodel import Field, Relationship
+
+from ...lib.models.lib import DatabaseModel
+from ...lib.models import RatingModel, UserModel
+
+if TYPE_CHECKING:
+    from .auth import OAuthAccount, AuthenticationSession
+    from .listing import Listing
+
+
+class User(UserModel, DatabaseModel, table=True):
+    __tablename__ = "users"
+
+    oauth_accounts: list["OAuthAccount"] = Relationship(back_populates="user", cascade_delete=True)
+    authentication_session: Optional["AuthenticationSession"] = Relationship(
+        back_populates="user", cascade_delete=True
+    )
+    ratings_given: list["Rating"] = Relationship(
+        back_populates="rater",
+        cascade_delete=True,
+        sa_relationship_kwargs={
+            "foreign_keys": "Rating.rater_id",
+        },
+    )
+    ratings_received: list["Rating"] = Relationship(
+        back_populates="rated_user",
+        cascade_delete=True,
+        sa_relationship_kwargs={
+            "foreign_keys": "Rating.rated_user_id",
+        },
+    )
+
+    listings_posted: list["Listing"] = Relationship(
+        back_populates="lister",
+        cascade_delete=True,
+        sa_relationship_kwargs={
+            "foreign_keys": "Listing.lister_id",
+        },
+    )
+
+
+class Rating(RatingModel, DatabaseModel, table=True):
+    __tablename__ = "ratings"
+
+    rater_id: int = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
+    rated_user_id: int = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
+
+    rater: "User" = Relationship(
+        back_populates="ratings_given", sa_relationship_kwargs={"foreign_keys": "Rating.rater_id"}
+    )
+    rated_user: "User" = Relationship(
+        back_populates="ratings_received",
+        sa_relationship_kwargs={"foreign_keys": "Rating.rated_user_id"},
+    )

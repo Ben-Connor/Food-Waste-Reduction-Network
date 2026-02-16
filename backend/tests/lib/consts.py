@@ -1,6 +1,7 @@
 from datetime import timedelta, datetime, timezone
 
-from src.lib.models import UserModel, AuthenticationSessionModel
+from src.lib.models import UserModel, AuthenticationSessionModel, ListingModel
+from src.lib.models.lib.consts import ListingCategory, ListingStatus, Allergen
 from src.lib import now
 
 
@@ -20,4 +21,20 @@ USER_002 = UserModel(
 
 AUTHENTICATION_SESSION = AuthenticationSessionModel(
     expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+)
+
+LISTING = ListingModel(
+    title="Test Listing",
+    description="This is a test listing description.",
+    category=ListingCategory.BAKERY,
+    quantity_description="1 Loaf",
+    approximate_location="Test Location",
+    pickup_instructions="Test Instructions",
+    expiry_date=datetime.now(timezone.utc) + timedelta(days=3),
+    status=ListingStatus.AVAILABLE,
+    allergens=[Allergen.GLUTEN],
+    allergen_notes="Contains gluten",
+    dietary_info="Vegetarian",
+    image_url="http://test.com/image.jpg",
+    safety_questionnaire_completed=True,
 )

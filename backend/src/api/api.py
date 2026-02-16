@@ -9,6 +9,7 @@ from .routers import (
     auth_router,
     meta_router,
     user_router,
+    listing_router,
 )
 from .lib.consts import API_ORIGINS, API_PREFIX, ALL
 from ..configuration import CONFIGURATION
@@ -40,3 +41,4 @@ app.add_middleware(
 app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(meta_router, prefix=API_PREFIX)
 app.include_router(user_router, prefix=API_PREFIX)
+app.include_router(listing_router, prefix=API_PREFIX)
