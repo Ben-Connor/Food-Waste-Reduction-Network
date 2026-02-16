@@ -1,24 +1,29 @@
 import { QueryKey } from "@/lib/consts"
 import { getUser } from "@/lib/queries/user"
 import { useUserStore } from "@/lib/stores/user"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { ReactNode, useEffect } from "react"
+import { useQuery, type UseQueryOptions } from "@tanstack/react-query"
+import { ReactNode } from "react"
+import type { BackendUser } from "@/lib/types"
 
 interface UserProviderProps {
     children?: ReactNode
 }
 
+
 export const UserProvider = ({ children }: UserProviderProps) => {
-    // const setUser = useUserStore((state) => state.setUser)
+    const setUser = useUserStore((state) => state.setUser)
 
-    // TODO: Implement Auth Check
-    // 1. Fetch /api/user/ on mount
-    // 2. If 200 OK -> setUser(data)
-    // 3. If 401/403 -> setUser(null)
+    console.log("Fetching user data...")
 
-    return (
-        <>
-            {children}
-        </>
-    )
+    const { data: user = [], error} = useQuery({
+        queryKey: [QueryKey.USER],
+        queryFn: getUser,
+    })
+
+    if (error) {setUser(null)}
+    else {
+        setUser(user as BackendUser)
+    }
+
+    return <>{children}</>
 }

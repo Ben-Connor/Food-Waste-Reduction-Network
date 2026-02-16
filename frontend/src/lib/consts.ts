@@ -4,10 +4,16 @@ import { Sidebar } from "./types"
 export enum RouteUrl {
     DASHBOARD = "/",
     LISTINGS = "/listings",
+    LOGIN = "/login",
 }
 
 export const SIDEBAR = {
     main: [
+        {
+            title: "Login",
+            url: RouteUrl.LOGIN,
+            icon: IconList,
+        },
         {
             title: "Food Listings",
             url: RouteUrl.LISTINGS,

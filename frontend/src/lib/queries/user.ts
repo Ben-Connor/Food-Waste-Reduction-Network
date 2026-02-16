@@ -3,7 +3,8 @@ import { UserResponseSchema } from "../schemas/api/user"
 import { BackendUser } from "../types"
 
 export const getUser = async (): Promise<BackendUser> => {
-    const json = await api.get("user/").json()
+    // include credentials so HttpOnly session cookie is sent
+    const json = await api.get("user/", { credentials: "include" }).json()
     const parseResult = UserResponseSchema.safeParse(json)
 
     if (!parseResult.success) {
