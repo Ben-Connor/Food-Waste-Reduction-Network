@@ -39,9 +39,11 @@ def rate_user(
 
     target_user = session.get(UserTable, rating_data.rated_id)
     if not target_user:
-        raise HTTPException(status.HTTP_400_NOT_FOUND, detail="Target user not found.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Target user not found.")
 
-    avg_stmt = select(func.avg(RatingTable.score)).where(RatingTable.rated_user_id == target_user.id)
+    avg_stmt = select(func.avg(RatingTable.score)).where(
+        RatingTable.rated_user_id == target_user.id
+    )
     new_average = session.exec(avg_stmt).first() or 0.0
 
     return PostUserRatingResponseSchema(target_user=target_user, new_average=float(new_average))
