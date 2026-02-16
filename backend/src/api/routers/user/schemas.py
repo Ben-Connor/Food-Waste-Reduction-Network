@@ -16,10 +16,8 @@ class GetUserResponseSchema(APISchema):
 
 
 class PostUserRatingRequestSchema(APISchema):
-    rated_id: int
-    score: int = Field(..., ge=1, le=5)
+    rating: int = Field(ge=1, le=5)
 
 
 class PostUserRatingResponseSchema(APISchema):
     target_user: UserAPIOutputSchema
-    new_average: float
