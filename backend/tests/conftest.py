@@ -21,7 +21,7 @@ from src.api.lib.dependencies import (
 from src.database.tables import create_tables, drop_tables
 
 from .lib.queries import insert_user, insert_authentication_session
-from .lib.consts import USER, AUTHENTICATION_SESSION
+from .lib.consts import USER_001, AUTHENTICATION_SESSION
 from .database.lib.consts import POSTGRESQL_CONTAINER_IMAGE, POSTGRESQL_CONTAINER_HEALTHCHECK
 
 
@@ -74,7 +74,7 @@ def session_fixture(engine: Engine) -> Iterator[BegunSession]:
 
 @pytest.fixture(name="user")
 def user_fixture(session: BegunSession) -> UserTable:
-    return insert_user(session, USER)
+    return insert_user(session, USER_001)
 
 
 @pytest.fixture(name="authentication_session")
