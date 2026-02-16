@@ -1,29 +1,32 @@
+import { useEffect } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { ReactNode } from "react"
 import { QueryKey } from "@/lib/consts"
 import { getUser } from "@/lib/queries/user"
 import { useUserStore } from "@/lib/stores/user"
-import { useQuery, type UseQueryOptions } from "@tanstack/react-query"
-import { ReactNode } from "react"
-import type { BackendUser } from "@/lib/types"
 
 interface UserProviderProps {
     children?: ReactNode
 }
 
-
 export const UserProvider = ({ children }: UserProviderProps) => {
     const setUser = useUserStore((state) => state.setUser)
 
-    console.log("Fetching user data...")
-
-    const { data: user = [], error} = useQuery({
+    const { data, error, isLoading } = useQuery({
         queryKey: [QueryKey.USER],
         queryFn: getUser,
+        retry: false,
     })
 
-    if (error) {setUser(null)}
-    else {
-        setUser(user as BackendUser)
-    }
+    useEffect(() => {
+        if (isLoading) return
+
+        if (error) {
+            setUser(null)
+        } else if (data !== undefined) {
+            setUser(data)
+        }
+    }, [data, error, isLoading, setUser])
 
     return <>{children}</>
 }

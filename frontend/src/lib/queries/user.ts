@@ -1,16 +1,23 @@
+import { HTTPError } from "ky"
 import api from "../api"
 import { UserResponseSchema } from "../schemas/api/user"
 import { BackendUser } from "../types"
 
-export const getUser = async (): Promise<BackendUser> => {
-    // include credentials so HttpOnly session cookie is sent
-    const json = await api.get("user/", { credentials: "include" }).json()
-    const parseResult = UserResponseSchema.safeParse(json)
+export const getUser = async (): Promise<BackendUser | null> => {
+    try {
+        const json = await api.get("user/").json()
 
-    if (!parseResult.success) {
-        console.error(parseResult.error.message)
-        throw new Error("Invalid Fwrn API response structure.")
+        const result = UserResponseSchema.safeParse(json)
+        if (!result.success) {
+            throw new Error(`API Schema Error: ${result.error.message}`)
+        }
+
+        return result.data.user
+
+    } catch (error) {
+        if (error instanceof HTTPError && error.response.status === 401) {
+            return null
+        }
+        throw error
     }
-
-    return parseResult.data.user
 }

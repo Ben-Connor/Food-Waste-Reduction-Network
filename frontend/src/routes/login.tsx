@@ -21,15 +21,11 @@ function LoginPage() {
 	}
 
 	async function checkSession() {
-		try {
-			setStatus("Checking...")
-			const userData = await getUser()
-			setUser(userData)
-			setStatus("Logged in")
-		} catch (err: any) {
-			setUser(null)
-			setStatus("Logged out")
-		}
+		setStatus("Checking...")
+		const userData = await getUser()
+		setUser(userData)
+		if (userData) setStatus("Logged in")
+		else setStatus("Logged out")
 	}
 
 	return (
