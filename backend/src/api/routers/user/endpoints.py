@@ -24,21 +24,24 @@ def rate_user(
     rating_data: PostUserRatingRequestSchema, session: SessionDep, user: UserDep
 ) -> PostUserRatingResponseSchema:
     values = rating_data.model_dump()
-    values["rater_id"] = user.id
-
-    stmt = insert(RatingTable).values(**values).returning(RatingTable)
+    stmt = (
+        insert(RatingTable)
+        .values(
+            **values,
+            rater_id=user.id,
+        )
+        .returning(RatingTable)
+    )
     new_rating = session.scalar(stmt)
 
     if new_rating is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Failed to add rating.")
 
-    # 2. Fetch the target user to return in the response
     target_user = session.get(UserTable, rating_data.rated_id)
     if not target_user:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Target user not found.")
+        raise HTTPException(status.HTTP_400_NOT_FOUND, detail="Target user not found.")
 
-    # 3. Calculate the new average score for the target user
-    avg_stmt = select(func.avg(RatingTable.score)).where(RatingTable.rated_id == target_user.id)
+    avg_stmt = select(func.avg(RatingTable.score)).where(RatingTable.rated_user_id == target_user.id)
     new_average = session.exec(avg_stmt).first() or 0.0
 
     return PostUserRatingResponseSchema(target_user=target_user, new_average=float(new_average))
