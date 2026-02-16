@@ -1,4 +1,5 @@
 from ...lib.schemas import APISchema, UserAPIOutputSchema
+from sqlmodel import Field
 
 
 class PatchUserRequestSchema(APISchema):
@@ -12,3 +13,11 @@ class PatchUserResponseSchema(APISchema):
 
 class GetUserResponseSchema(APISchema):
     user: UserAPIOutputSchema
+
+
+class PostUserRatingRequestSchema(APISchema):
+    rating: int = Field(ge=1, le=5)
+
+
+class PostUserRatingResponseSchema(APISchema):
+    target_user: UserAPIOutputSchema

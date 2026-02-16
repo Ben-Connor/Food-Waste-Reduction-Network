@@ -16,6 +16,4 @@ class User(SQLModel):
 
 
 class Rating(SQLModel):
-    rater_id: int = Field(index=True)
-    rated_user_id: int = Field(index=True)
-    score: int = Field(ge=1, le=5)
+    rating: int = Field(ge=1, le=5)
