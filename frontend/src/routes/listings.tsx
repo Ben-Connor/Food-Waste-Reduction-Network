@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Link } from "@tanstack/react-router"
+import { IconPlus } from "@tabler/icons-react"
 import { useQuery } from "@tanstack/react-query"
 import {
     flexRender,
@@ -256,12 +257,21 @@ function ListingsPage() {
 
     return (
         <div className="container mx-auto py-6 space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight">Food Listings</h1>
-                <p className="text-muted-foreground mt-2">
-                    Browse available food items from your community
-                </p>
-            </div>
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">Food Listings</h1>
+                    <p className="text-muted-foreground mt-2">
+                        Browse available food items from your community
+                    </p>
+                </div>
+
+                <Button asChild size="lg" className="gap-2">
+                    <Link to="/create-listings">
+                        Create listing
+                        <IconPlus size={18} />
+                    </Link>
+                </Button>
+                </div>
 
             <div className="flex flex-wrap gap-2 items-end">
                 <div>

@@ -4,6 +4,7 @@ import { Sidebar } from "./types"
 export enum RouteUrl {
     DASHBOARD = "/",
     LISTINGS = "/listings",
+    CREATE_LISTINGS = "/create-listings",
 }
 
 export const SIDEBAR = {

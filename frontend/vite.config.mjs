@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { TanStackRouterVite } from "@tanstack/router-plugin/vite"
 
 export default defineConfig({
+    envDir: "env",
     plugins: [
         TanStackRouterVite({ target: "react", autoCodeSplitting: true }),
         react(),
@@ -26,4 +27,5 @@ export default defineConfig({
         host: true,
         origin: "http://0.0.0.0:3000",
     }
+
 })
