@@ -16,6 +16,7 @@ def insert_user(session: BegunSession, user_model: UserModel) -> UserTable:
             email_verified=user_model.email_verified,
             image=user_model.image,
             is_active=user_model.is_active,
+            reputation_score=user_model.reputation_score,
         )
         .returning(UserTable)
     )

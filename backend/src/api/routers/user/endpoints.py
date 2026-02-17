@@ -1,13 +1,17 @@
 from fastapi import APIRouter, HTTPException, status
-from sqlmodel import select, update
+from sqlmodel import select, update, insert, func
+from sqlalchemy.exc import IntegrityError
+from psycopg2.errors import ForeignKeyViolation
 
 from .schemas import (
     PatchUserRequestSchema,
     PatchUserResponseSchema,
     GetUserResponseSchema,
+    PostUserRatingRequestSchema,
+    PostUserRatingResponseSchema,
 )
 from ...lib.dependencies import SessionDep, UserDep
-from ....database.tables import UserTable
+from ....database.tables import UserTable, RatingTable
 from ....database.statements import id_in_selection
 from ...lib.consts import RouterTag
 from ....lib import conditional_model_dump
@@ -15,6 +19,66 @@ from ....lib import conditional_model_dump
 
 router = APIRouter(prefix="/user")
 _router = APIRouter()
+
+
+@_router.post("/rating/{target_user_id}", response_model=PostUserRatingResponseSchema)
+def rate_user(
+    rating_data: PostUserRatingRequestSchema,
+    target_user_id: int,
+    session: SessionDep,
+    user: UserDep,
+) -> PostUserRatingResponseSchema:
+    if user.id == target_user_id:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, detail="Cannot submit a self-referential rating."
+        )
+    values = rating_data.model_dump()
+    stmt = (
+        insert(RatingTable)
+        .values(
+            **values,
+            rater_id=user.id,
+            rated_user_id=target_user_id,
+        )
+        .returning(RatingTable)
+    )
+    try:
+        new_rating = session.scalar(stmt)
+    except IntegrityError as exc:
+        if isinstance(exc.orig, ForeignKeyViolation):
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST, detail="Cannot rate a non-existent user."
+            )
+        raise
+    if new_rating is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Failed to add rating.")
+
+    avg_stmt = select(func.avg(RatingTable.rating)).where(
+        RatingTable.rated_user_id == target_user_id
+    )
+    new_average = session.scalar(avg_stmt)
+    if new_average is None:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, detail="Error calculating new target user reputation."
+        )
+
+    selection = select(UserTable).where(UserTable.id == target_user_id)
+    update_target_stmt = (
+        (
+            update(UserTable)
+            .values(reputation_score=new_average)
+            .where(id_in_selection(UserTable, selection))
+            .returning(UserTable)
+        )
+        if values
+        else selection
+    )
+
+    updated_target_user = session.scalar(update_target_stmt)
+    if updated_target_user is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Failed to update user.")
+
+    return PostUserRatingResponseSchema(target_user=updated_target_user)
 
 
 @_router.get("/", response_model=GetUserResponseSchema)

@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { listingSchema, type Listing } from "@/lib/schemas/api/listing";
+import { ListingSchema, type Listing } from "@/lib/schemas/api/listing";
 
-import { fetchUserListings } from "@/lib/queries/listings";
+import { fetchUserListings } from "@/lib/queries/listing";
 import { updateListing, deleteListing } from "@/lib/mutations/listings";
 import { RouteUrl, QueryKey } from "@/lib/consts";
 
@@ -20,6 +20,7 @@ import {
   FormMessage,
   FormDescription,
 } from "@/components/ui/form";
+
 
 export const Route = createFileRoute(RouteUrl.MANAGE_LISTINGS)({
   component: ManageListingsPage,
@@ -63,21 +64,22 @@ function ListingItem({ listing, onDelete }: { listing: Listing; onDelete: () => 
   const queryClient = useQueryClient();
 
   const form = useForm<Listing>({
-    resolver: zodResolver(listingSchema),
+    resolver: zodResolver(ListingSchema),
     defaultValues: {
       ...listing,
       title: listing.title ?? "",
       description: listing.description ?? "",
-      category: listing.category ?? "",
+      category: listing.category ?? "fruit_and_veg",
       quantity_description: listing.quantity_description ?? "",
       approximate_location: listing.approximate_location ?? "",
       pickup_instructions: listing.pickup_instructions ?? "",
-      expiry_date: listing.expiry_date ?? "",
-      status: listing.status ?? "",
+      expiry_date: listing.expiry_date ? new Date(listing.expiry_date) : undefined,
+      status: listing.status ?? "available",
       allergen_notes: listing.allergen_notes ?? "",
       dietary_info: listing.dietary_info ?? "",
       image_url: listing.image_url ?? "",
       allergens: listing.allergens ?? [],
+      safety_questionnaire_completed: listing.safety_questionnaire_completed ?? false,
     },
   });
 
@@ -142,7 +144,14 @@ function ListingItem({ listing, onDelete }: { listing: Listing; onDelete: () => 
               <FormField control={form.control} name="expiry_date" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Expiry Date</FormLabel>
-                  <FormControl><Input type="datetime-local" {...field} value={field.value ?? ""} /></FormControl>
+                  <FormControl>
+                    <Input
+                      type="datetime-local"
+                      {...field}
+                      value={field.value instanceof Date ? field.value.toISOString().slice(0, 16) : ""}
+                      onChange={(e) => field.onChange(new Date(e.target.value))}
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
@@ -183,7 +192,11 @@ function ListingItem({ listing, onDelete }: { listing: Listing; onDelete: () => 
                     <Input
                       placeholder="Nuts, Dairy (Comma separated)"
                       value={Array.isArray(field.value) ? field.value.join(", ") : ""}
-                      onChange={(e) => field.onChange(e.target.value.split(",").map(s => s.trim()))}
+                      onChange={(e) => {
+                        // Note: This needs proper enum mapping. For now, simple split/trim to make it work slightly better, but validation will fail if not valid enums
+                        // Real app would use a MultiSelect or Combobox here
+                        field.onChange(e.target.value.split(",").map(s => s.trim()))
+                      }}
                     />
                   </FormControl>
                   <FormDescription>Comma separated list of allergens.</FormDescription>
