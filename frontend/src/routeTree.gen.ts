@@ -9,9 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ManageListingsRouteImport } from './routes/manage-listings'
 import { Route as ListingsRouteImport } from './routes/listings'
 import { Route as IndexRouteImport } from './routes/index'
 
+const ManageListingsRoute = ManageListingsRouteImport.update({
+  id: '/manage-listings',
+  path: '/manage-listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListingsRoute = ListingsRouteImport.update({
   id: '/listings',
   path: '/listings',
@@ -26,31 +32,42 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/listings': typeof ListingsRoute
+  '/manage-listings': typeof ManageListingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/listings': typeof ListingsRoute
+  '/manage-listings': typeof ManageListingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/listings': typeof ListingsRoute
+  '/manage-listings': typeof ManageListingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/listings'
+  fullPaths: '/' | '/listings' | '/manage-listings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/listings'
-  id: '__root__' | '/' | '/listings'
+  to: '/' | '/listings' | '/manage-listings'
+  id: '__root__' | '/' | '/listings' | '/manage-listings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ListingsRoute: typeof ListingsRoute
+  ManageListingsRoute: typeof ManageListingsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/manage-listings': {
+      id: '/manage-listings'
+      path: '/manage-listings'
+      fullPath: '/manage-listings'
+      preLoaderRoute: typeof ManageListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/listings': {
       id: '/listings'
       path: '/listings'
@@ -71,6 +88,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ListingsRoute: ListingsRoute,
+  ManageListingsRoute: ManageListingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

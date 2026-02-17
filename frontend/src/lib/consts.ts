@@ -1,16 +1,28 @@
+import { IconHome } from "@tabler/icons-react"
 import { IconList } from "@tabler/icons-react"
 import { Sidebar } from "./types"
 
 export enum RouteUrl {
     DASHBOARD = "/",
+    MANAGE_LISTINGS = "/manage-listings",
     LISTINGS = "/listings",
 }
 
 export const SIDEBAR = {
     main: [
         {
+            title: "Dashboard",
+            url: RouteUrl.DASHBOARD,
+            icon: IconHome,
+        },
+        {
             title: "Food Listings",
             url: RouteUrl.LISTINGS,
+            icon: IconList,
+        },
+        {
+            title: "My Listings",
+            url: RouteUrl.MANAGE_LISTINGS,
             icon: IconList,
         },
     ],
@@ -20,5 +32,6 @@ export const DATE_FORMAT = "dd/MM/yyyy"
 
 export enum QueryKey {
     USER = "fwrn/user",
+    USER_LISTINGS = "fwrn/user-listings",
     LISTINGS = "fwrn/listings",
 }
