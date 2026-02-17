@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ManageListingsRouteImport } from './routes/manage-listings'
 import { Route as ListingsRouteImport } from './routes/listings'
+import { Route as CreateListingsRouteImport } from './routes/create-listings'
 import { Route as IndexRouteImport } from './routes/index'
 
 const ManageListingsRoute = ManageListingsRouteImport.update({
@@ -23,6 +24,11 @@ const ListingsRoute = ListingsRouteImport.update({
   path: '/listings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreateListingsRoute = CreateListingsRouteImport.update({
+  id: '/create-listings',
+  path: '/create-listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -31,30 +37,34 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/create-listings': typeof CreateListingsRoute
   '/listings': typeof ListingsRoute
   '/manage-listings': typeof ManageListingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/create-listings': typeof CreateListingsRoute
   '/listings': typeof ListingsRoute
   '/manage-listings': typeof ManageListingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/create-listings': typeof CreateListingsRoute
   '/listings': typeof ListingsRoute
   '/manage-listings': typeof ManageListingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/listings' | '/manage-listings'
+  fullPaths: '/' | '/create-listings' | '/listings' | '/manage-listings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/listings' | '/manage-listings'
-  id: '__root__' | '/' | '/listings' | '/manage-listings'
+  to: '/' | '/create-listings' | '/listings' | '/manage-listings'
+  id: '__root__' | '/' | '/create-listings' | '/listings' | '/manage-listings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CreateListingsRoute: typeof CreateListingsRoute
   ListingsRoute: typeof ListingsRoute
   ManageListingsRoute: typeof ManageListingsRoute
 }
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/create-listings': {
+      id: '/create-listings'
+      path: '/create-listings'
+      fullPath: '/create-listings'
+      preLoaderRoute: typeof CreateListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CreateListingsRoute: CreateListingsRoute,
   ListingsRoute: ListingsRoute,
   ManageListingsRoute: ManageListingsRoute,
 }

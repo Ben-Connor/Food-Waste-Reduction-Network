@@ -6,6 +6,7 @@ export enum RouteUrl {
     DASHBOARD = "/",
     MANAGE_LISTINGS = "/manage-listings",
     LISTINGS = "/listings",
+    CREATE_LISTINGS = "/create-listings",
 }
 
 export const SIDEBAR = {

@@ -54,3 +54,29 @@ export type Listing = z.infer<typeof ListingSchema>
 export type ListingStatus = z.infer<typeof ListingStatusSchema>
 export type ListingCategory = z.infer<typeof ListingCategorySchema>
 export type Allergen = z.infer<typeof AllergenSchema>
+
+
+export const CreateListingPayloadSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  category: ListingCategorySchema,
+  quantity_description: z.string().min(1),
+  approximate_location: z.string().min(1),
+
+  pickup_instructions: z.string().nullable().optional(),
+  expiry_date: z.coerce.date(),
+
+  allergens: z.array(AllergenSchema).default([]),
+  allergen_notes: z.string().nullable().optional(),
+  dietary_info: z.string().nullable().optional(),
+
+  image_url: z.string().optional(),
+  safety_questionnaire_completed: z.boolean().optional(),
+})
+
+export const CreateListingResponseSchema = z.object({
+  listing: ListingSchema,
+})
+
+export type CreateListingPayload = z.infer<typeof CreateListingPayloadSchema>
+export type CreateListingResponse = z.infer<typeof CreateListingResponseSchema>
