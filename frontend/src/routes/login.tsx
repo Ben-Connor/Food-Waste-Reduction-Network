@@ -22,10 +22,12 @@ function LoginPage() {
 
 	async function checkSession() {
 		setStatus("Checking...")
+		
 		const userData = await getUser()
 		setUser(userData)
 		if (userData) setStatus("Logged in")
 		else setStatus("Logged out")
+		
 	}
 
 	return (

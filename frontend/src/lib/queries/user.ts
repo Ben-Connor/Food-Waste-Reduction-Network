@@ -16,6 +16,7 @@ export const getUser = async (): Promise<BackendUser | null> => {
 
     } catch (error) {
         if (error instanceof HTTPError && error.response.status === 401) {
+            //console.log(error.response.status)
             return null
         }
         throw error

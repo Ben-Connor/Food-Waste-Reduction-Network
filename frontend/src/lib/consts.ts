@@ -1,5 +1,6 @@
 import { IconList } from "@tabler/icons-react"
 import { Sidebar } from "./types"
+import { useUserStore } from "@/lib/stores/user"
 
 export enum RouteUrl {
     DASHBOARD = "/",
