@@ -8,7 +8,6 @@ from .schemas import (
 )
 from ...lib.dependencies import SessionDep, UserDep
 from ....database.tables import ListingTable
-from ....database.statements import id_in_selection
 from ...lib.consts import RouterTag
 from ....lib import conditional_model_dump
 
@@ -33,23 +32,24 @@ def update_listing(
     user: UserDep,
 ) -> PatchListingResponseSchema:
     # only the lister may update their listing
-    selection = select(ListingTable).where(ListingTable.id == listing_id)
-    existing = session.scalar(selection)
-    if existing is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Listing not found.")
-    if existing.lister_id != user.id:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not allowed to modify this listing.")
 
     values = conditional_model_dump(listing_data)
+
+    if not values:
+        # No fields to update — just return current listing safely
+        listing = session.get(ListingTable, listing_id)
+        if listing is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Listing not found.")
+        return PatchListingResponseSchema(listing=listing)
+
     stmt = (
-        (
-            update(ListingTable)
-            .values(**values)
-            .where(id_in_selection(ListingTable, selection))
-            .returning(ListingTable)
+        update(ListingTable)
+        .values(**values)
+        .where(
+            ListingTable.id == listing_id,
+            ListingTable.lister_id == user.id,
         )
-        if values
-        else selection
+        .returning(ListingTable)
     )
     updated = session.scalar(stmt)
     if updated is None:
