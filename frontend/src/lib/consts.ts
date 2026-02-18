@@ -10,16 +10,20 @@ export enum RouteUrl {
 
 export const SIDEBAR = {
     main: [
+        //commented out because it needed logic in app-sidebar
+        /*
         {
             title: "Login",
             url: RouteUrl.LOGIN,
             icon: IconList,
         },
+        */
         {
             title: "Food Listings",
             url: RouteUrl.LISTINGS,
             icon: IconList,
         },
+        
     ],
 } satisfies Sidebar
 
