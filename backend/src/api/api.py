@@ -28,9 +28,8 @@ app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     SessionMiddleware,
     secret_key=CONFIGURATION.SESSION_MIDDLEWARE_SECRET_KEY,
-    https_only=False,
+    https_only=True,
 )
-print(API_ORIGINS)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=API_ORIGINS,
