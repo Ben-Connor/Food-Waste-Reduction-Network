@@ -5,11 +5,18 @@ from src.lib.models.lib.consts import ListingCategory, ListingStatus, Allergen
 from src.lib import now
 
 
-USER = UserModel(
+USER_001 = UserModel(
     username="Username",
     email="username@email.com",
     email_verified=now() - timedelta(days=365),
     image=None,
+)
+USER_002 = UserModel(
+    username="OtherUser",
+    email="other@email.com",
+    email_verified=None,
+    image=None,
+    is_active=True,
 )
 
 AUTHENTICATION_SESSION = AuthenticationSessionModel(

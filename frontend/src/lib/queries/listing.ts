@@ -1,8 +1,9 @@
-import { Listing, ListingsResponseSchema } from "../schemas/api/listing"
+import api from "@/lib/api";
+import { Listing, ListingsResponseSchema } from "@/lib/schemas/api/listing";
 
 // Dummy data for testing until backend endpoint is ready.
 // Dummy implementation of distance filtering since requires back end integration.
-const DUMMY_LISTINGS: Listing[] = [
+export const DUMMY_LISTINGS: Listing[] = [
     {
         id: 1,
         title: "Apples",
@@ -118,3 +119,17 @@ export const getListings = async (): Promise<Listing[]> => {
 
     return parseResult.data.listings
 }
+
+// Fetcher: READ (GET)
+export const fetchUserListings = async (userId: string): Promise<Listing[]> => {
+    // REAL IMPLEMENTATION (Use when backend is done):
+    // const res = await api.get(`api/v1/listing/`, { searchParams: { lister_id: userId } }).json();
+    // return ListingsResponseSchema.parse(res).listings;
+
+    // DUMMY IMPLEMENTATION:
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            resolve([...DUMMY_LISTINGS]); // Ideally filter by userId but dummy data doesn't have it yet
+        }, 400);
+    });
+};

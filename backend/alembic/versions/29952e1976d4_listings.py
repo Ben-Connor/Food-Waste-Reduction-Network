@@ -88,7 +88,7 @@ def upgrade() -> None:
             server_default=sa.text("now()"),
             nullable=False,
         ),
-        sa.Column("score", sa.Integer(), nullable=False),
+        sa.Column("rating", sa.Integer(), nullable=False),
         sa.Column("rater_id", sa.Integer(), nullable=False),
         sa.Column("rated_user_id", sa.Integer(), nullable=False),
         sa.ForeignKeyConstraint(["rated_user_id"], ["users.id"], ondelete="CASCADE"),
