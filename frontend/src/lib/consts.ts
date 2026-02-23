@@ -6,7 +6,8 @@ import { useUserStore } from "@/lib/stores/user"
 export enum RouteUrl {
     DASHBOARD = "/",
     MANAGE_LISTINGS = "/manage-listings",
-    LISTINGS = "/listings",
+    LISTINGS = "/listings/",
+    LISTING = "/listings/$listingId",
     LOGIN = "/login",
 }
 

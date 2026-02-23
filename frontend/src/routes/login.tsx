@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Link } from "@tanstack/react-router"
 import { AuthProvider, RouteUrl } from "@/lib/consts"
 import { IconBrandGithub, IconBrandDiscord } from "@tabler/icons-react"
 import { WorkerButton } from "@/components/custom-ui/worker-button"
@@ -45,7 +45,7 @@ function LoginPage() {
 				</WorkerButton>
 			</div>
 			<p className="px-8 text-center text-sm text-muted-foreground">
-				By clicking continue, you agree to our Terms of Service and Privacy Policy.
+				By clicking continue, you agree to our <Link to={RouteUrl.DASHBOARD.toString()}>Terms of Service</Link>.
 			</p>
 		</div>
     )
