@@ -69,9 +69,16 @@ export function NavUser() {
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>
-                            <IconLogout />
-                            Log out
+                        <DropdownMenuItem asChild>
+                            <button className="flex items-center w-full" onClick={() => { 
+                                    useUserStore.getState().logout()
+                                    const api = import.meta.env.VITE_API_URL
+                                    window.location.href = `${api}/auth/logout`
+                                }}
+                            >
+                                <IconLogout />
+                                Log out
+                            </button>
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
