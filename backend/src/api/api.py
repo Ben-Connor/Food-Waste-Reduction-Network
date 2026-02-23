@@ -26,16 +26,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
+    SessionMiddleware,
+    secret_key=CONFIGURATION.SESSION_MIDDLEWARE_SECRET_KEY,
+    https_only=True,
+)
+app.add_middleware(
     CORSMiddleware,
     allow_origins=API_ORIGINS,
     allow_credentials=True,
     allow_methods=[ALL],
     allow_headers=[ALL],
-)
-app.add_middleware(
-    SessionMiddleware,
-    secret_key=CONFIGURATION.SESSION_MIDDLEWARE_SECRET_KEY,
-    https_only=True,
 )
 
 app.include_router(auth_router, prefix=API_PREFIX)
