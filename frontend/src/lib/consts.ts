@@ -1,11 +1,8 @@
-import { IconHome } from "@tabler/icons-react"
 import { IconList } from "@tabler/icons-react"
 import { Sidebar } from "./types"
-import { useUserStore } from "@/lib/stores/user"
 
 export enum RouteUrl {
     DASHBOARD = "/",
-    MANAGE_LISTINGS = "/manage-listings",
     LISTINGS = "/listings/",
     LISTING = "/listings/$listingId",
     LOGIN = "/login",
@@ -14,18 +11,8 @@ export enum RouteUrl {
 export const SIDEBAR = {
     main: [
         {
-            title: "Dashboard",
-            url: RouteUrl.DASHBOARD,
-            icon: IconHome,
-        },
-        {
-            title: "Food Listings",
+            title: "Listings",
             url: RouteUrl.LISTINGS,
-            icon: IconList,
-        },
-        {
-            title: "My Listings",
-            url: RouteUrl.MANAGE_LISTINGS,
             icon: IconList,
         },
     ],
