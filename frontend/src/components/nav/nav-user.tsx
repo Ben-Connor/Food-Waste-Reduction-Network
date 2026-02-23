@@ -24,14 +24,12 @@ import {
 import { useUserStore } from "@/lib/stores/user"
 import { useShallow } from 'zustand/react/shallow'
 import { initials } from "@/lib/utils/utils"
+import { Link } from "@tanstack/react-router"
+import { RouteUrl } from "@/lib/consts"
 
 export function NavUser() {
     const { isMobile } = useSidebar()
-    const user = useUserStore(useShallow((state) => ({ username: state.user?.username, email: state.user?.email })))
-
-    if (!user.username || !user.email) {
-        return null
-    }
+    const user = useUserStore(useShallow(state => state.user))
 
     return (
         <SidebarMenu>
@@ -39,12 +37,12 @@ export function NavUser() {
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
-                            <Avatar className="h-8 w-8 rounded-lg grayscale">
+                            {!!user ? <Avatar className="h-8 w-8 rounded-lg grayscale">
                                 <AvatarFallback className="rounded-lg">{initials(user.username)}</AvatarFallback>
-                            </Avatar>
+                            </Avatar> : null}
                             <div className="grid flex-1 text-left text-sm leading-tight">
-                                <span className="truncate font-medium">{user.username}</span>
-                                <span className="text-muted-foreground truncate text-xs">{user.email}</span>
+                                <span className="truncate font-medium">{user?.username ?? "Guest User"}</span>
+                                <span className="text-muted-foreground truncate text-xs">{user?.email ?? "No Email"}</span>
                             </div>
                             <IconDotsVertical className="ml-auto size-4" />
                         </SidebarMenuButton>
@@ -55,7 +53,7 @@ export function NavUser() {
                         align="end"
                         sideOffset={4}
                     >
-                        <DropdownMenuLabel className="p-0 font-normal">
+                        {!!user ? <><DropdownMenuLabel className="p-0 font-normal">
                             <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                 <Avatar className="h-8 w-8 rounded-lg">
                                     <AvatarFallback className="rounded-lg">{initials(user.username)}</AvatarFallback>
@@ -68,17 +66,19 @@ export function NavUser() {
                                 </div>
                             </div>
                         </DropdownMenuLabel>
-                        <DropdownMenuSeparator />
+                        <DropdownMenuSeparator /></> : null}
                         <DropdownMenuItem asChild>
-                            <button className="flex items-center w-full" onClick={() => { 
+                            {!!user ? <button className="flex items-center w-full" onClick={() => {
                                     useUserStore.getState().logout()
-                                    const api = import.meta.env.VITE_API_URL
-                                    window.location.href = `${api}/auth/logout`
+                                    window.location.href = `${import.meta.env.VITE_API_URL}/auth/logout`
                                 }}
                             >
                                 <IconLogout />
-                                Log out
-                            </button>
+                                Log Out
+                            </button> : <Link to={RouteUrl.LOGIN.toString()} className="flex items-center w-full">
+                                <IconLogout />
+                                Log In
+                            </Link>}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

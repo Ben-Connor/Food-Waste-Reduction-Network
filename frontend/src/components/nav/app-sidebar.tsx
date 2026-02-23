@@ -33,13 +33,7 @@ export const AppSidebar = ({ ...props }: ComponentProps<typeof Sidebar>) => {
             </SidebarHeader>
             <Separator className="my-2" />
             <SidebarContent>
-                <NavGroup
-                    items={
-                        useUserStore((s) => s.user)
-                            ? SIDEBAR.main
-                            : [{ title: "Log in", url: RouteUrl.LOGIN }, ...SIDEBAR.main]
-                    }
-                />
+                <NavGroup items={SIDEBAR.main} />
             </SidebarContent>
             <SidebarFooter>
                 <NavUser />

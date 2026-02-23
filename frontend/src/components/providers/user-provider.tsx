@@ -18,6 +18,8 @@ export const UserProvider = ({ children }: UserProviderProps) => {
         retry: false,
     })
 
+    console.log(data, error, isLoading)
+
     useEffect(() => {
         if (isLoading) return
 

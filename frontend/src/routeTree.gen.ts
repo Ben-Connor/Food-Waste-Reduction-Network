@@ -9,20 +9,19 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ListingsRouteImport } from './routes/listings'
-import { Route as IndexRouteImport } from './routes/index'
-
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
 import { Route as ManageListingsRouteImport } from './routes/manage-listings'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ListingsRouteImport } from './routes/listings'
 import { Route as IndexRouteImport } from './routes/index'
 
 const ManageListingsRoute = ManageListingsRouteImport.update({
   id: '/manage-listings',
   path: '/manage-listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListingsRoute = ListingsRouteImport.update({
@@ -53,21 +52,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/listings': typeof ListingsRoute
   '/login': typeof LoginRoute
-}
-export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/listings' | '/login'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/listings' | '/login'
-  id: '__root__' | '/' | '/listings' | '/login'
   '/manage-listings': typeof ManageListingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/listings' | '/manage-listings'
+  fullPaths: '/' | '/listings' | '/login' | '/manage-listings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/listings' | '/manage-listings'
-  id: '__root__' | '/' | '/listings' | '/manage-listings'
+  to: '/' | '/listings' | '/login' | '/manage-listings'
+  id: '__root__' | '/' | '/listings' | '/login' | '/manage-listings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -79,16 +71,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
     '/manage-listings': {
       id: '/manage-listings'
       path: '/manage-listings'
       fullPath: '/manage-listings'
       preLoaderRoute: typeof ManageListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/listings': {
