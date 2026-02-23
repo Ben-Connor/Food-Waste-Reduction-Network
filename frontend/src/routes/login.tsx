@@ -1,51 +1,52 @@
 import { useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
-import { RouteUrl } from "@/lib/consts"
-import { Button } from "@/components/ui/button"
-import { useUserStore } from "@/lib/stores/user"
-import { getUser } from "@/lib/queries/user"
+import { AuthProvider, RouteUrl } from "@/lib/consts"
+import { IconBrandGithub, IconBrandDiscord } from "@tabler/icons-react"
+import { WorkerButton } from "@/components/custom-ui/worker-button"
 
 export const Route = createFileRoute(RouteUrl.LOGIN)({
-	component: LoginPage,
+    component: LoginPage,
 })
 
 function LoginPage() {
-	const [status, setStatus] = useState<string | null>(null)
-	const user = useUserStore((state) => state.user)
-	const setUser = useUserStore((state) => state.setUser)
+    const [loadingState, setLoadingProvider] = useState<AuthProvider | null>(null)
 
-	function redirectToProvider(provider: string) {
-		const api = import.meta.env.VITE_API_URL
-		// Full browser redirect to backend auth endpoint (HttpOnly cookie flow)
-		window.location.href = `${api}/auth/${provider}`
-	}
+    function redirectToProvider(provider: AuthProvider) {
+        setLoadingProvider(provider)
+        const api = import.meta.env.VITE_API_URL
+        window.location.href = `${api}/auth/${provider.toString()}`
+    }
 
-	async function checkSession() {
-		setStatus("Checking...")
-		
-		const userData = await getUser()
-		setUser(userData)
-		if (userData) setStatus("Logged in")
-		else setStatus("Logged out")
-		
-	}
-
-	return (
-		<div className="mx-auto max-w-md px-4 py-12">
-			<h1 className="mb-6 text-2xl font-semibold">Sign in</h1>
-
-			<div className="space-y-3">
-				<Button onClick={() => redirectToProvider("github")}>Sign in with GitHub</Button>
-				<Button onClick={() => redirectToProvider("discord")} variant="secondary">Sign in with Discord</Button>
+    return (
+		<div className="w-full flex flex-col items-center justify-center px-4 py-12 gap-8">
+			<div className="flex flex-col gap-2 text-center">
+				<h1 className="text-3xl font-bold tracking-tight">Welcome Back</h1>
+				<p className="text-sm text-muted-foreground">
+					Select a provider to log in to your account
+				</p>
 			</div>
-
-			<div className="mt-6">
-				<div className="mb-2 text-sm text-muted-foreground">Session</div>
-				<div className="flex gap-2">
-					<Button onClick={checkSession} size="sm">Check session</Button>
-					<div className="flex-1 self-center text-sm">{status ?? "Unknown"}</div>
-				</div>
+			<div className="w-full flex flex-col gap-4 items-center">
+				<WorkerButton
+					onClick={() => redirectToProvider(AuthProvider.GITHUB)}
+					isLoading={loadingState === AuthProvider.GITHUB}
+					icon={IconBrandGithub}
+					variant="outline"
+					className="w-sm h-11"
+				>
+					Sign in with GitHub
+				</WorkerButton>
+				<WorkerButton
+					onClick={() => redirectToProvider(AuthProvider.DISCORD)}
+					isLoading={loadingState === AuthProvider.DISCORD}
+					icon={IconBrandDiscord}
+					className="w-sm h-11 bg-[#5865F2] text-white hover:bg-[#4752C4]"
+				>
+					Sign in with Discord
+				</WorkerButton>
 			</div>
+			<p className="px-8 text-center text-sm text-muted-foreground">
+				By clicking continue, you agree to our Terms of Service and Privacy Policy.
+			</p>
 		</div>
-	)
+    )
 }

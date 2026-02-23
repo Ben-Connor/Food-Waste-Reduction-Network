@@ -12,14 +12,6 @@ export enum RouteUrl {
 
 export const SIDEBAR = {
     main: [
-        //commented out because it needed logic in app-sidebar
-        /*
-        {
-            title: "Login",
-            url: RouteUrl.LOGIN,
-            icon: IconList,
-        },
-        */
         {
             title: "Dashboard",
             url: RouteUrl.DASHBOARD,
@@ -44,4 +36,9 @@ export enum QueryKey {
     USER = "fwrn/user",
     USER_LISTINGS = "fwrn/user-listings",
     LISTINGS = "fwrn/listings",
+}
+
+export enum AuthProvider {
+    DISCORD = "discord",
+    GITHUB = "github",
 }

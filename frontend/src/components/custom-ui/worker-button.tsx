@@ -2,10 +2,10 @@ import { cn } from "@/lib/utils/utils"
 import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react";
 import { ComponentProps, ForwardRefExoticComponent, RefAttributes } from "react";
-import { Icon, IconProps } from "@tabler/icons-react";
+import { IconProps } from "@tabler/icons-react";
 
 interface WorkerButtonProps extends ComponentProps<typeof Button> {
-    icon: ForwardRefExoticComponent<IconProps & RefAttributes<Icon>>
+    icon: ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>
     isLoading: boolean
 }
 
