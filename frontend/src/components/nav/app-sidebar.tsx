@@ -13,7 +13,8 @@ import { ComponentProps } from "react"
 import { RouteUrl, SIDEBAR } from "@/lib/consts"
 import { Link } from "@tanstack/react-router"
 import { Separator } from "../ui/separator"
-import { LeafIcon } from "lucide-react"
+import { LeafIcon,} from "lucide-react"
+import { useUserStore } from "@/lib/stores/user"
 
 export const AppSidebar = ({ ...props }: ComponentProps<typeof Sidebar>) => {
     return (
@@ -32,7 +33,13 @@ export const AppSidebar = ({ ...props }: ComponentProps<typeof Sidebar>) => {
             </SidebarHeader>
             <Separator className="my-2" />
             <SidebarContent>
-                <NavGroup items={SIDEBAR.main} />
+                <NavGroup
+                    items={
+                        useUserStore((s) => s.user)
+                            ? SIDEBAR.main
+                            : [{ title: "Log in", url: RouteUrl.LOGIN }, ...SIDEBAR.main]
+                    }
+                />
             </SidebarContent>
             <SidebarFooter>
                 <NavUser />
