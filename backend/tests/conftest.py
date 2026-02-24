@@ -9,6 +9,7 @@ from sqlmodel import create_engine
 from sqlalchemy import Engine, event
 from sqlalchemy.orm import SessionTransaction
 
+from src.configuration.configuration import CONFIGURATION
 from src.database import BegunSession
 from src.database.tables import UserTable, AuthenticationSessionTable, ListingTable
 from src.api.lib.schemas import RequestSessionSchema
@@ -21,7 +22,7 @@ from src.api.lib.dependencies import (
 from src.database.tables import create_tables, drop_tables
 
 from .lib.queries import insert_user, insert_authentication_session, insert_listing
-from .lib.consts import USER_001, AUTHENTICATION_SESSION, LISTING
+from .lib.consts import USER_001, AUTHENTICATION_SESSION, LISTING_001
 from .database.lib.consts import POSTGRESQL_CONTAINER_IMAGE, POSTGRESQL_CONTAINER_HEALTHCHECK
 
 
@@ -41,7 +42,9 @@ def database_container_fixture() -> Iterator[PostgresContainer]:
 
 @pytest.fixture(name="engine_url", scope="session")
 def engine_url_fixture(database_container: PostgresContainer) -> str:
-    return database_container.get_connection_url()
+    url = database_container.get_connection_url()
+    CONFIGURATION.DATABASE_URL = url
+    return url
 
 
 @pytest.fixture(name="engine", scope="session")
@@ -86,7 +89,7 @@ def authentication_session_fixture(
 
 @pytest.fixture(name="listing")
 def listing_fixture(session: BegunSession, user: UserTable) -> ListingTable:
-    return insert_listing(session, LISTING, lister_id=user.id)
+    return insert_listing(session, LISTING_001, lister_id=user.id)
 
 
 @pytest.fixture(name="unauthenticated_client")

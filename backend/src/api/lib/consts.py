@@ -7,8 +7,8 @@ from ...configuration import CONFIGURATION
 class RouterTag(StrEnum):
     AUTH = "auth"
     META = "meta"
-    USER = "user"
-    LISTING = "listing"
+    USER = "users"
+    LISTING = "listings"
 
 
 API_APP_ENTRYPOINT = "src.api:app"

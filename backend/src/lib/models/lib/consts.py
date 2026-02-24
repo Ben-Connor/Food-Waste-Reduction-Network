@@ -24,8 +24,6 @@ class ListingCategory(StrEnum):
 
 
 class Allergen(StrEnum):
-    """14 UK major allergens"""
-
     CELERY = "celery"
     GLUTEN = "gluten"
     CRUSTACEANS = "crustaceans"

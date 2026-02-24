@@ -17,7 +17,7 @@ from ...lib.consts import RouterTag
 from ....lib import conditional_model_dump
 
 
-router = APIRouter(prefix="/user")
+router = APIRouter(prefix="/users")
 _router = APIRouter()
 
 

@@ -17,7 +17,7 @@ fi
 
 SECRETS_DIR="${2:-}"
 
-if [[ -n "$SECRETS_DIR" && -d "$SECRETS_DIR" ]]; then
+if [[ -n "$SECRETS_DIR" && ! -d "$SECRETS_DIR" ]]; then
   echo "❌ Secrets directory not found: $SECRETS_DIR"
   exit 1
 fi

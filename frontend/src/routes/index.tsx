@@ -1,14 +1,11 @@
-import { RouteUrl } from "@/lib/consts"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
+import { RouteUrl } from "@/lib/consts" // Assuming RouteUrl.LISTINGS exists
 
-export const Route = createFileRoute(RouteUrl.DASHBOARD)({
-    component: DashboardPage,
+export const Route = createFileRoute("/")({
+    beforeLoad: () => {
+        throw redirect({
+            to: RouteUrl.LISTINGS.toString(),
+            replace: true,
+        })
+    },
 })
-
-function DashboardPage() {
-    return (
-        <div className="flex flex-col h-full gap-6 py-4 md:py-6 justify-between">
-
-        </div>
-    )
-}

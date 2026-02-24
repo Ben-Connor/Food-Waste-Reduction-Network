@@ -1,5 +1,23 @@
+from enum import StrEnum
+
+
 from ...lib.schemas import APISchema, ListingAPIOutputSchema
+from datetime import datetime
 from ....lib.models.lib.consts import Allergen, ListingCategory, ListingStatus
+
+
+class ListingFilterOptions(StrEnum):
+    IS_AVAILABLE = "is_available"
+
+
+class GetListingsQueryParameters(APISchema):
+    filters: list[ListingFilterOptions] = []
+    lister_id: int | None = None
+
+
+class GetListingsResponseSchema(APISchema):
+    listings: list[ListingAPIOutputSchema]
+
 
 class PatchListingRequestSchema(APISchema):
     title: str | None = None
@@ -21,3 +39,25 @@ class PatchListingResponseSchema(APISchema):
 
 class GetListingResponseSchema(APISchema):
     listing: ListingAPIOutputSchema
+
+
+class PostListingRequestSchema(APISchema):
+    title: str
+    description: str
+    category: ListingCategory
+    quantity_description: str
+    approximate_location: str
+    pickup_instructions: str | None = None
+    expiry_date: datetime
+    allergens: list[Allergen] | None = None
+    allergen_notes: str | None = None
+    dietary_info: str | None = None
+    image_url: str
+
+
+class PostListingResponseSchema(APISchema):
+    listing: ListingAPIOutputSchema
+
+
+class DeleteListingResponseSchema(APISchema):
+    listing_id: int

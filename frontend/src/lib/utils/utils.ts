@@ -72,7 +72,6 @@ export const deduplicate = <T>(items: T[], predicate: (a: T, b: T) => boolean) =
 )
 
 export const zip = <A, B>(a: A[], b: B[]) => {
-    console.log("In zip", a, b)
     const length = Math.min(a.length, b.length)
     const result: [A, B][] = []
     for (let i = 0; i < length; i++) {

@@ -23,7 +23,7 @@ AUTHENTICATION_SESSION = AuthenticationSessionModel(
     expires_at=datetime.now(timezone.utc) + timedelta(days=1),
 )
 
-LISTING = ListingModel(
+LISTING_001 = ListingModel(
     title="Test Listing",
     description="This is a test listing description.",
     category=ListingCategory.BAKERY,

@@ -13,7 +13,7 @@ from ..lib.consts import USER_002
 
 
 def test_get_current_user(client: TestClient, user: UserTable) -> None:
-    response = client.get("api/v1/user")
+    response = client.get("api/v1/users")
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -23,7 +23,7 @@ def test_get_current_user(client: TestClient, user: UserTable) -> None:
 
 
 def test_get_current_user_unauthenticated(unauthenticated_client: TestClient) -> None:
-    response = unauthenticated_client.get("api/v1/user")
+    response = unauthenticated_client.get("api/v1/users")
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
@@ -32,7 +32,7 @@ def test_patch_user_update_username(client: TestClient, user: UserTable) -> None
     new_username = "updated_username"
 
     payload = {"username": new_username}
-    response = client.patch("api/v1/user", json=payload)
+    response = client.patch("api/v1/users", json=payload)
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -42,7 +42,7 @@ def test_patch_user_update_username(client: TestClient, user: UserTable) -> None
 
 
 def test_patch_user_no_updates(client: TestClient, user: UserTable) -> None:
-    response = client.patch("api/v1/user", json={})
+    response = client.patch("api/v1/users", json={})
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -54,11 +54,10 @@ def test_patch_user_no_updates(client: TestClient, user: UserTable) -> None:
 def test_rate_user_happy_path(client: TestClient, session: BegunSession, user: UserTable) -> None:
     other_user = insert_user(session, USER_002)
 
-    response = client.post(f"api/v1/user/rating/{other_user.id}", json={"rating": 5})
+    response = client.post(f"api/v1/users/rating/{other_user.id}", json={"rating": 5})
     assert response.status_code == status.HTTP_200_OK
 
     data = response.json()
-    print(data)
     assert data["targetUser"]["id"] == other_user.id
     assert data["targetUser"]["reputationScore"] == 5
 
@@ -69,7 +68,7 @@ def test_rate_user_unauthenticated(
     other_user = insert_user(session, USER_002)
 
     response = unauthenticated_client.post(
-        f"api/v1/user/rating/{other_user.id}",
+        f"api/v1/users/rating/{other_user.id}",
         json={"rating": 5},
     )
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -78,23 +77,23 @@ def test_rate_user_unauthenticated(
 def test_rate_user_invalid_rating_low(client: TestClient, session: BegunSession) -> None:
     other_user = insert_user(session, USER_002)
 
-    response = client.post(f"api/v1/user/rating/{other_user.id}", json={"rating": 0})
+    response = client.post(f"api/v1/users/rating/{other_user.id}", json={"rating": 0})
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_rate_user_invalid_rating_high(client: TestClient, session: BegunSession) -> None:
     other_user = insert_user(session, USER_002)
 
-    response = client.post(f"api/v1/user/rating/{other_user.id}", json={"rating": 6})
+    response = client.post(f"api/v1/users/rating/{other_user.id}", json={"rating": 6})
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_rate_user_self_rating_rejected(client: TestClient, user: UserTable) -> None:
-    response = client.post(f"api/v1/user/rating/{user.id}", json={"rating": 5})
+    response = client.post(f"api/v1/users/rating/{user.id}", json={"rating": 5})
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 
 def test_rate_user_unknown_target_user(client: TestClient) -> None:
-    response = client.post("api/v1/user/rating/999999999", json={"rating": 5})
+    response = client.post("api/v1/users/rating/999999999", json={"rating": 5})
     assert response.status_code == status.HTTP_400_BAD_REQUEST
