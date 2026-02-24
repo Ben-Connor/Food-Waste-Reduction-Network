@@ -21,7 +21,7 @@ from src.api.lib.dependencies import (
 from src.database.tables import create_tables, drop_tables
 
 from .lib.queries import insert_user, insert_authentication_session, insert_listing
-from .lib.consts import USER_001, AUTHENTICATION_SESSION, LISTING
+from .lib.consts import USER_001, AUTHENTICATION_SESSION, LISTING_001
 from .database.lib.consts import POSTGRESQL_CONTAINER_IMAGE, POSTGRESQL_CONTAINER_HEALTHCHECK
 
 
@@ -86,7 +86,7 @@ def authentication_session_fixture(
 
 @pytest.fixture(name="listing")
 def listing_fixture(session: BegunSession, user: UserTable) -> ListingTable:
-    return insert_listing(session, LISTING, lister_id=user.id)
+    return insert_listing(session, LISTING_001, lister_id=user.id)
 
 
 @pytest.fixture(name="unauthenticated_client")

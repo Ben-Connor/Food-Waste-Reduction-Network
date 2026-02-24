@@ -1,4 +1,7 @@
 import { BackendListing } from "@/lib/types"
+import { ListingResponseSchema } from "@/lib/schemas/api/listing"
+import { ListingFormValues } from "@/lib/schemas/forms/listing"
+import api from "@/lib/api"
 
 export const reserveListing = async (listingId: number): Promise<number> => {
     // TODO: Replace with real API POST request
@@ -8,13 +11,16 @@ export const reserveListing = async (listingId: number): Promise<number> => {
 }
 
 export const updateListing = async (listing: BackendListing): Promise<BackendListing> => {
-    // TODO: Replace with real API PUT/PATCH request
-    await new Promise(resolve => setTimeout(resolve, 800))
-    return listing
+    const res = await api.patch(`listings/${listing.id}`, { json: listing }).json()
+    return ListingResponseSchema.parse(res).listing
 }
 
 export const deleteListing = async (listingId: number): Promise<number> => {
-    // TODO: Replace with real API DELETE request
-    await new Promise(resolve => setTimeout(resolve, 600))
+    await api.delete(`listings/${listingId}`)
     return listingId
+}
+
+export const createListing = async (listing: ListingFormValues): Promise<BackendListing> => {
+    const res = await api.post("listings/", { json: listing }).json()
+    return ListingResponseSchema.parse(res).listing
 }
