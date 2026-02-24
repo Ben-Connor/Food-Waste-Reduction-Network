@@ -9,6 +9,15 @@ if TYPE_CHECKING:
     from .listing import Listing
 
 
+class UserBlock(DatabaseModel, table=True):
+    """Link table for blocking logic."""
+
+    __tablename__ = "user_blocks"
+
+    blocker_id: int = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
+    blocked_id: int = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
+
+
 class User(UserModel, DatabaseModel, table=True):
     __tablename__ = "users"
 
@@ -36,6 +45,13 @@ class User(UserModel, DatabaseModel, table=True):
         cascade_delete=True,
         sa_relationship_kwargs={
             "foreign_keys": "Listing.lister_id",
+        },
+    )
+    blocked_users: list["User"] = Relationship(
+        link_model=UserBlock,
+        sa_relationship_kwargs={
+            "primaryjoin": "User.id==UserBlock.blocker_id",
+            "secondaryjoin": "User.id==UserBlock.blocked_id",
         },
     )
 
