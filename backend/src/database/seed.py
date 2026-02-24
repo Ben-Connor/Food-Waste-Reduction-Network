@@ -1,15 +1,18 @@
 from datetime import timedelta, datetime, timezone
 
-from sqlmodel import Session, select
+from sqlmodel import select
 
-from ..configuration import LOGGER
-from .database import get_engine
+from .database import get_session
+from ..configuration import LOGGER, CONFIGURATION
 from .tables import UserTable, ListingTable
 from ..lib.models.lib.consts import ListingCategory, ListingStatus, Allergen
 
 
 def seed_database() -> None:
-    with Session(get_engine()) as session:
+    if not CONFIGURATION.SEED_DATABASE:
+        LOGGER.info("Database seeding is disabled; skipping seed.")
+        return
+    with get_session() as session:
         user_exists = session.exec(select(UserTable)).first()
         if user_exists is not None:
             LOGGER.info("Database already contains data; skipping seed.")
@@ -29,7 +32,6 @@ def seed_database() -> None:
         session.commit()
         session.refresh(user_table)
 
-        # Create sample listings
         listings = [
             ListingTable(
                 title="Sourdough Bread",

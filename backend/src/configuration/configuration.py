@@ -19,6 +19,7 @@ class FWRNConfiguration(BaseSettings):
     FRONTEND_BASE_URL: AnyHttpUrl
 
     DATABASE_URL: str
+    SEED_DATABASE: bool
 
     SESSION_MIDDLEWARE_SECRET_KEY: str
     JWT_SECRET_KEY: str

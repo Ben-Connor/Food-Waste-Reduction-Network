@@ -9,6 +9,7 @@ from sqlmodel import create_engine
 from sqlalchemy import Engine, event
 from sqlalchemy.orm import SessionTransaction
 
+from src.configuration.configuration import CONFIGURATION
 from src.database import BegunSession
 from src.database.tables import UserTable, AuthenticationSessionTable, ListingTable
 from src.api.lib.schemas import RequestSessionSchema
@@ -41,7 +42,9 @@ def database_container_fixture() -> Iterator[PostgresContainer]:
 
 @pytest.fixture(name="engine_url", scope="session")
 def engine_url_fixture(database_container: PostgresContainer) -> str:
-    return database_container.get_connection_url()
+    url = database_container.get_connection_url()
+    CONFIGURATION.DATABASE_URL = url
+    return url
 
 
 @pytest.fixture(name="engine", scope="session")

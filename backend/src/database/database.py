@@ -3,12 +3,10 @@ from typing import overload, Literal, Any
 from sqlite3 import Connection
 
 from sqlalchemy import Engine, create_engine, event
-from sqlalchemy.exc import ArgumentError
 from sqlalchemy.pool.base import _ConnectionRecord
 from sqlmodel import Session
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncEngine
-from alembic import context
 
 from .begun_session import BegunSession, AsyncBegunSession
 from .lib.schemas import EngineSettings
@@ -58,21 +56,11 @@ def get_engine(
     if cached_engine is not None:
         return cached_engine
     engine_creator = create_async_engine if is_async else create_engine
-    try:
-        engine = engine_creator(
-            CONFIGURATION.DATABASE_URL,
-            poolclass=pool_type.to_pool_class(),
-            connect_args=connection_kwargs,
-        )
-    except ArgumentError:
-        if alembic_url := context.config.get_main_option("sqlalchemy.url"):
-            engine = engine_creator(
-                alembic_url,
-                poolclass=pool_type.to_pool_class(),
-                connect_args=connection_kwargs,
-            )
-        else:
-            raise
+    engine = engine_creator(
+        CONFIGURATION.DATABASE_URL,
+        poolclass=pool_type.to_pool_class(),
+        connect_args=connection_kwargs,
+    )
     if CONFIGURATION.DATABASE_URL.startswith("sqlite"):
         event.listen(engine, CONNECT_EVENT, _sqlite_foreign_keys_on)
     _ENGINES[engine_settings] = engine
