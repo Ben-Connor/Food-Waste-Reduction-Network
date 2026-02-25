@@ -125,16 +125,52 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                         )} />
                     </div>
 
+                    {/* Safety Questionnaire (Conditional for High Risk) */}
+                    {(form.watch("category") === "prepared" || form.watch("category") === "meat") && (
+                        <div className="flex flex-col gap-6 bg-red-50 dark:bg-red-950/20 p-4 rounded-lg border border-red-200 dark:border-red-900/50">
+                            <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 border-b border-red-200 dark:border-red-900/50 pb-2">
+                                Safety Questionnaire (Required for High-Risk Foods)
+                            </h2>
+                            <p className="text-sm text-red-700 dark:text-red-300 mb-2">
+                                Because you are listing a high-risk food item (Prepared or Meat), we need you to confirm that proper food safety guidelines have been followed.
+                            </p>
+                            <FormField control={form.control} name="safetyQuestionnaireCompleted" render={({ field }) => (
+                                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-red-200 dark:border-red-900/50 p-4 shadow-sm">
+                                    <FormControl>
+                                        <Checkbox
+                                            checked={field.value}
+                                            onCheckedChange={field.onChange}
+                                            className="border-red-500 data-[state=checked]:bg-red-600 data-[state=checked]:text-white mt-1"
+                                        />
+                                    </FormControl>
+                                    <div className="space-y-1 leading-none">
+                                        <FormLabel className="font-medium text-red-900 dark:text-red-300">
+                                            I confirm I have followed necessary food safety guidelines.
+                                        </FormLabel>
+                                        <FormDescription className="text-red-700/80 dark:text-red-400/80">
+                                            This includes proper storage temperatures, hygiene, and safe preparation methods. By checking this, you accept liability for the safety of this food.
+                                        </FormDescription>
+                                        <FormMessage />
+                                    </div>
+                                </FormItem>
+                            )} />
+                        </div>
+                    )}
+
                     {/* Dietary Information */}
                     <div className="flex flex-col gap-6 bg-muted/30 p-4 rounded-lg border border-border/50">
-                        <h2 className="text-lg font-semibold border-b pb-2">Dietary Information</h2>
+                        <h2 className="text-lg font-semibold border-b pb-2">Dietary Information & Natasha's Law</h2>
                         <div className="flex flex-col md:flex-row gap-6 w-full">
                             <div className="flex flex-col flex-1">
                                 <FormField control={form.control} name="allergens" render={() => (
                                     <FormItem className="flex flex-col gap-3">
                                         <div className="flex flex-col gap-1">
-                                            <FormLabel className="text-base">Allergens</FormLabel>
-                                            <FormDescription>Select all that apply.</FormDescription>
+                                            <FormLabel className="text-base text-amber-600 dark:text-amber-500 font-semibold">
+                                                Allergens (Required)
+                                            </FormLabel>
+                                            <FormDescription className="text-amber-700/80 dark:text-amber-400/80">
+                                                Under Natasha's Law, you must declare allergens. Select all that apply. If you are unsure, you MUST select 'Unknown'.
+                                            </FormDescription>
                                         </div>
                                         <div className="grid grid-cols-2 gap-3">
                                             {Object.entries(ALLERGEN_LABELS).map(([value, label]) => (
@@ -149,7 +185,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                                                     checked={field.value?.includes(value as Allergen)}
                                                                     onCheckedChange={(checked) => {
                                                                         return checked
-                                                                            ? field.onChange([...field.value, value])
+                                                                            ? field.onChange([...(field.value || []), value])
                                                                             : field.onChange(field.value?.filter((val) => val !== value))
                                                                     }}
                                                                 />

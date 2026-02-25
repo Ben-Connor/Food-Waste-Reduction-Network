@@ -49,10 +49,11 @@ class PostListingRequestSchema(APISchema):
     approximate_location: str
     pickup_instructions: str | None = None
     expiry_date: datetime
-    allergens: list[Allergen] | None = None
+    allergens: list[Allergen]
     allergen_notes: str | None = None
     dietary_info: str | None = None
     image_url: str
+    safety_questionnaire_completed: bool = False
 
 
 class PostListingResponseSchema(APISchema):
