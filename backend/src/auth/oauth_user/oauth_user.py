@@ -9,6 +9,27 @@ from ...database import get_session
 from ...database.tables import UserTable
 from .lib.schemas import OAuthUserSchema
 
+from ...configuration.configuration import CONFIGURATION
+
+
+def email_allowed(email: str, allowed_domains: list[str]) -> bool:
+    if "@" not in email:
+        return False
+
+    domain = email.split("@", 1)[1].lower().strip()
+
+    for pattern in allowed_domains:
+        pattern = pattern.lower().strip()
+
+        if pattern.startswith("*."):
+            suffix = pattern[2:]  # "ac.uk"
+            if domain.endswith("." + suffix):
+                return True
+        elif domain == pattern:
+            return True
+
+    return False
+
 
 @dataclass(slots=True)
 class OAuthUser[T: OAuthUserSchema](ABC):
@@ -43,6 +64,8 @@ class OAuthUser[T: OAuthUserSchema](ABC):
     def link(self) -> UserTable:
         if not self.email:
             raise ValueError("Cannot authorize without linked email.")
+        if not email_allowed(self.email, CONFIGURATION.ALLOWED_UNIVERSITY_EMAIL_DOMAINS):
+            raise ValueError("UNIVERSITY_EMAIL_REQUIRED")
         with get_session() as session:
             user_table = session.scalar(select(UserTable).where(UserTable.email == self.email))
             if user_table is None:
