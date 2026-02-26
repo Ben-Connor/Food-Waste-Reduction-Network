@@ -24,3 +24,4 @@ class Listing(SQLModel):
     dietary_info: str | None = None
     image_url: str
     safety_questionnaire_completed: bool = False
+    reserved_by: int | None = None

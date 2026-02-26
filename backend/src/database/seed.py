@@ -29,7 +29,7 @@ def seed_database() -> None:
             reputation_score=5.0,
         )
         session.add(user_table)
-        session.commit()
+        session.flush()
         session.refresh(user_table)
 
         listings = [

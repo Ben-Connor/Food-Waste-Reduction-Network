@@ -60,6 +60,7 @@ def insert_listing(
             dietary_info=listing_model.dietary_info,
             image_url=listing_model.image_url,
             safety_questionnaire_completed=listing_model.safety_questionnaire_completed,
+            reserved_by=listing_model.reserved_by,
             lister_id=lister_id,
         )
         .returning(ListingTable)

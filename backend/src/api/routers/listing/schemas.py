@@ -13,6 +13,7 @@ class ListingFilterOptions(StrEnum):
 class GetListingsQueryParameters(APISchema):
     filters: list[ListingFilterOptions] = []
     lister_id: int | None = None
+    reserved_by: int | None = None
 
 
 class GetListingsResponseSchema(APISchema):
@@ -61,3 +62,11 @@ class PostListingResponseSchema(APISchema):
 
 class DeleteListingResponseSchema(APISchema):
     listing_id: int
+
+
+class ReserveListingResponseSchema(APISchema):
+    listing: ListingAPIOutputSchema
+
+
+class CollectListingResponseSchema(APISchema):
+    listing: ListingAPIOutputSchema

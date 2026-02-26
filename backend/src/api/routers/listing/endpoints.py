@@ -12,6 +12,8 @@ from .schemas import (
     GetListingsResponseSchema,
     GetListingsQueryParameters,
     ListingFilterOptions,
+    ReserveListingResponseSchema,
+    CollectListingResponseSchema,
 )
 from ...lib.dependencies import SessionDep, UserDep
 from ....database.tables import ListingTable
@@ -33,6 +35,8 @@ def get_listings(
 
     if query.lister_id is not None:
         selection = selection.where(ListingTable.lister_id == query.lister_id)
+    if query.reserved_by is not None:
+        selection = selection.where(ListingTable.reserved_by == query.reserved_by)
     if ListingFilterOptions.IS_AVAILABLE in query.filters:
         selection = selection.where(ListingTable.status == ListingStatus.AVAILABLE)
 
@@ -116,6 +120,104 @@ def delete_listing(
     if deleted_id is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Failed to delete listing.")
     return DeleteListingResponseSchema(listing_id=listing_id)
+
+
+@_router.post("/{listing_id}/reserve", response_model=ReserveListingResponseSchema)
+def reserve_listing(
+    listing_id: int,
+    session: SessionDep,
+    user: UserDep,
+) -> ReserveListingResponseSchema:
+    selection = select(ListingTable).where(ListingTable.id == listing_id)
+    existing = session.scalar(selection)
+    if existing is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Listing not found.")
+    if existing.lister_id == user.id:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, detail="You cannot reserve your own listing."
+        )
+    if existing.status != ListingStatus.AVAILABLE:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, detail="Listing is not available for reservation."
+        )
+
+    stmt = (
+        update(ListingTable)
+        .values(status=ListingStatus.RESERVED, reserved_by=user.id)
+        .where(id_in_selection(ListingTable, selection))
+        .returning(ListingTable)
+    )
+    updated = session.scalar(stmt)
+    if updated is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Failed to reserve listing.")
+    return ReserveListingResponseSchema(listing=updated)
+
+
+@_router.post("/{listing_id}/collect", response_model=CollectListingResponseSchema)
+def collect_listing(
+    listing_id: int,
+    session: SessionDep,
+    user: UserDep,
+) -> CollectListingResponseSchema:
+    selection = select(ListingTable).where(ListingTable.id == listing_id)
+    existing = session.scalar(selection)
+    if existing is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Listing not found.")
+    if existing.lister_id != user.id:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, detail="Only the listing owner can mark as collected."
+        )
+    if existing.status != ListingStatus.RESERVED:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            detail="Listing must be reserved before it can be collected.",
+        )
+
+    stmt = (
+        update(ListingTable)
+        .values(status=ListingStatus.COLLECTED)
+        .where(id_in_selection(ListingTable, selection))
+        .returning(ListingTable)
+    )
+    updated = session.scalar(stmt)
+    if updated is None:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, detail="Failed to mark listing as collected."
+        )
+    return CollectListingResponseSchema(listing=updated)
+
+
+@_router.post("/{listing_id}/unreserve", response_model=ReserveListingResponseSchema)
+def unreserve_listing(
+    listing_id: int,
+    session: SessionDep,
+    user: UserDep,
+) -> ReserveListingResponseSchema:
+    selection = select(ListingTable).where(ListingTable.id == listing_id)
+    existing = session.scalar(selection)
+    if existing is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Listing not found.")
+    if existing.reserved_by != user.id:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail="Only the user who reserved the listing can unreserve it.",
+        )
+    if existing.status != ListingStatus.RESERVED:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            detail="Listing must be reserved before it can be unreserved.",
+        )
+
+    stmt = (
+        update(ListingTable)
+        .values(status=ListingStatus.AVAILABLE, reserved_by=None)
+        .where(id_in_selection(ListingTable, selection))
+        .returning(ListingTable)
+    )
+    updated = session.scalar(stmt)
+    if updated is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Failed to unreserve listing.")
+    return ReserveListingResponseSchema(listing=updated)
 
 
 router.include_router(_router, tags=[RouterTag.LISTING])

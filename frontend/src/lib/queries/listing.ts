@@ -9,7 +9,15 @@ export const getListings = async (): Promise<BackendListing[]> => {
 
 export const fetchUserListings = async (userId: string): Promise<BackendListing[]> => {
     const searchParams = new URLSearchParams()
-    searchParams.append("lister_id", userId)
+    searchParams.append("listerId", userId)
+
+    const res = await api.get("listings/", { searchParams }).json()
+    return ListingsResponseSchema.parse(res).listings
+}
+
+export const fetchReservedListings = async (userId: string): Promise<BackendListing[]> => {
+    const searchParams = new URLSearchParams()
+    searchParams.append("reservedBy", userId)
 
     const res = await api.get("listings/", { searchParams }).json()
     return ListingsResponseSchema.parse(res).listings

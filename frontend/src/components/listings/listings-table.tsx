@@ -27,25 +27,29 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { useState } from "react"
+import { useNavigate } from "@tanstack/react-router"
 import { BackendListing } from "@/lib/types"
 import { listingColumns } from "@/lib/tables/listings"
+import { ColumnDef } from "@tanstack/react-table"
 
 interface ListingsTableProps {
     data: BackendListing[]
     filterNodes?: React.ReactNode
+    columns?: ColumnDef<BackendListing>[]
 }
 
-export const ListingsTable = ({ data, filterNodes }: ListingsTableProps) => {
+export const ListingsTable = ({ data, filterNodes, columns }: ListingsTableProps) => {
     const [sorting, setSorting] = useState<SortingState>([])
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
     // Default the imageUrl column to hidden
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
         imageUrl: false,
     })
+    const navigate = useNavigate()
 
     const table = useReactTable({
         data,
-        columns: listingColumns,
+        columns: columns ?? listingColumns,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
         onColumnVisibilityChange: setColumnVisibility,
@@ -113,7 +117,11 @@ export const ListingsTable = ({ data, filterNodes }: ListingsTableProps) => {
                     <TableBody>
                         {table.getRowModel().rows?.length ? (
                             table.getRowModel().rows.map((row) => (
-                                <TableRow key={row.id}>
+                                <TableRow
+                                    key={row.id}
+                                    onClick={() => navigate({ to: `/listings/${row.original.id}` as any })}
+                                    className="cursor-pointer hover:bg-muted/50 transition-colors"
+                                >
                                     {row.getVisibleCells().map((cell) => (
                                         <TableCell key={cell.id}>
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -123,7 +131,7 @@ export const ListingsTable = ({ data, filterNodes }: ListingsTableProps) => {
                             ))
                         ) : (
                             <TableRow>
-                                <TableCell colSpan={listingColumns.length} className="h-24 text-center">
+                                <TableCell colSpan={(columns ?? listingColumns).length} className="h-24 text-center">
                                     No results.
                                 </TableCell>
                             </TableRow>
