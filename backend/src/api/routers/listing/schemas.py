@@ -52,7 +52,7 @@ class PostListingRequestSchema(APISchema):
     allergens: list[Allergen] | None = None
     allergen_notes: str | None = None
     dietary_info: str | None = None
-    image_url: str
+    image_url: str | None = None
 
 
 class PostListingResponseSchema(APISchema):

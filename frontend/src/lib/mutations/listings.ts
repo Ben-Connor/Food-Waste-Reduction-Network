@@ -21,6 +21,10 @@ export const deleteListing = async (listingId: number): Promise<number> => {
 }
 
 export const createListing = async (listing: ListingFormValues): Promise<BackendListing> => {
-    const res = await api.post("listings/", { json: listing }).json()
+    const payload = {
+        ...listing,
+        imageUrl: listing.imageUrl || null
+    }
+    const res = await api.post("listings/", { json: payload }).json()
     return ListingResponseSchema.parse(res).listing
 }
