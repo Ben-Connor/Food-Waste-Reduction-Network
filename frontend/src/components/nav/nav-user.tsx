@@ -31,8 +31,6 @@ export function NavUser() {
     const { isMobile } = useSidebar()
     const user = useUserStore(useShallow(state => state.user))
 
-    console.log(user)
-
     return (
         <SidebarMenu>
             <SidebarMenuItem>

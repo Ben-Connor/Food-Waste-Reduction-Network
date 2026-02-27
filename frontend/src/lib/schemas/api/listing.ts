@@ -16,7 +16,7 @@ export const ListingSchema = z.object({
     allergens: z.array(z.nativeEnum(Allergen)),
     allergenNotes: z.string().nullable(),
     dietaryInfo: z.string(),
-    imageUrl: z.string().url(),
+    imageUrl: z.string().url().nullable(),
     safetyQuestionnaireCompleted: z.boolean(),
     listerId: z.number(),
 })

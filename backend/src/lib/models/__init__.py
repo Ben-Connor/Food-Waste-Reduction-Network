@@ -7,6 +7,7 @@ from .user import (
     Rating as RatingModel,
     User as UserModel,
 )
+from .reports import Report as ReportsModel
 from .lib.consts import ListingStatus
 
 
@@ -17,4 +18,5 @@ __all__ = [
     "RatingModel",
     "ListingModel",
     "ListingStatus",
+    "ReportsModel",
 ]

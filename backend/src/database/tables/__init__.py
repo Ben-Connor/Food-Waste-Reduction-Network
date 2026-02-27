@@ -9,6 +9,7 @@ from .user import (
     User as UserTable,
 )
 from .listing import Listing as ListingTable
+from .reports import Reports as ReportsTable
 
 
 __all__ = [
@@ -17,6 +18,7 @@ __all__ = [
     "AuthenticationSessionTable",
     "RatingTable",
     "ListingTable",
+    "ReportsTable",
     "DATABASE_METADATA",
     "create_tables",
     "drop_tables",

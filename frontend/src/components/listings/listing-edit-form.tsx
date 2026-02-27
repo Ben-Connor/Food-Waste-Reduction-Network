@@ -15,17 +15,17 @@ export const ListingEditForm = ({ listing, isUpdating, onCancel, onSubmit }: Lis
     const form = useForm<ListingFormValues>({
         resolver: zodResolver(ListingFormSchema),
         defaultValues: {
-            title: listing.title ?? "",
-            description: listing.description ?? "",
-            category: listing.category ?? ListingCategory.FRUIT_AND_VEG,
-            quantityDescription: listing.quantityDescription ?? "",
-            approximateLocation: listing.approximateLocation ?? "",
-            pickupInstructions: listing.pickupInstructions ?? null,
-            expiryDate: listing.expiryDate ? new Date(listing.expiryDate) : new Date(),
-            allergenNotes: listing.allergenNotes ?? null,
-            dietaryInfo: listing.dietaryInfo ?? "",
-            imageUrl: listing.imageUrl ?? "",
-            allergens: listing.allergens ?? [],
+            title: listing.title,
+            description: listing.description,
+            category: listing.category,
+            quantityDescription: listing.quantityDescription,
+            approximateLocation: listing.approximateLocation,
+            pickupInstructions: listing.pickupInstructions,
+            expiryDate: listing.expiryDate,
+            allergenNotes: listing.allergenNotes,
+            dietaryInfo: listing.dietaryInfo,
+            imageUrl: listing.imageUrl,
+            allergens: listing.allergens,
         },
     })
 

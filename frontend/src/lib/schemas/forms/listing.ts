@@ -12,7 +12,7 @@ export const ListingFormSchema = z.object({
     allergens: z.array(z.nativeEnum(Allergen)),
     allergenNotes: z.string().nullable(),
     dietaryInfo: z.string().min(1, "Dietary info is required"),
-    imageUrl: z.string().url("Must be a valid URL").or(z.literal("")),
+    imageUrl: z.string().url("Must be a valid URL").nullable(),
 })
 
 export type ListingFormValues = z.infer<typeof ListingFormSchema>

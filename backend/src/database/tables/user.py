@@ -39,6 +39,12 @@ class User(UserModel, DatabaseModel, table=True):
         },
     )
 
+    reports: list["Reports"] = Relationship(
+        back_populates="reporter",
+        cascade_delete=True,
+        sa_relationship_kwargs={"foreign_keys": "Reports.reporter_id"},
+    )
+
 
 class Rating(RatingModel, DatabaseModel, table=True):
     __tablename__ = "ratings"
