@@ -10,8 +10,6 @@ if TYPE_CHECKING:
 
 
 class UserBlock(DatabaseModel, table=True):
-    """Link table for blocking logic."""
-
     __tablename__ = "user_blocks"
 
     blocker_id: int = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
