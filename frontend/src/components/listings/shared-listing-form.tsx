@@ -33,7 +33,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                 <FormField control={form.control} name="title" render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Title</FormLabel>
-                                        <FormControl><Input {...field} value={field.value ?? ""} /></FormControl>
+                                        <FormControl><Input {...field} value={field.value} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )} />
@@ -58,7 +58,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                         <FormField control={form.control} name="description" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Description</FormLabel>
-                                <FormControl><Textarea {...field} value={field.value ?? ""} className="h-24" /></FormControl>
+                                <FormControl><Textarea {...field} value={field.value} className="h-24" /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )} />
@@ -72,7 +72,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                 <FormField control={form.control} name="quantityDescription" render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Quantity</FormLabel>
-                                        <FormControl><Input {...field} value={field.value ?? ""} /></FormControl>
+                                        <FormControl><Input {...field} value={field.value} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )} />
@@ -100,7 +100,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                 <FormField control={form.control} name="approximateLocation" render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Approximate Location</FormLabel>
-                                        <FormControl><Input {...field} value={field.value ?? ""} /></FormControl>
+                                        <FormControl><Input {...field} value={field.value} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )} />
@@ -109,7 +109,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                 <FormField control={form.control} name="imageUrl" render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Image URL</FormLabel>
-                                        <FormControl><Input {...field} value={field.value ?? ""} /></FormControl>
+                                        <FormControl><Input {...field} value={field.value} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )} />
@@ -119,7 +119,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                         <FormField control={form.control} name="pickupInstructions" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Pickup Instructions</FormLabel>
-                                <FormControl><Textarea {...field} value={field.value ?? ""} /></FormControl>
+                                <FormControl><Textarea {...field} value={field.value} /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )} />
@@ -149,7 +149,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                                                     checked={field.value?.includes(value as Allergen)}
                                                                     onCheckedChange={(checked) => {
                                                                         return checked
-                                                                            ? field.onChange([...field.value, value])
+                                                                            ? field.onChange([...(field.value ?? []), value])
                                                                             : field.onChange(field.value?.filter((val) => val !== value))
                                                                     }}
                                                                 />
@@ -169,7 +169,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                 <FormField control={form.control} name="dietaryInfo" render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Dietary Info</FormLabel>
-                                        <FormControl><Input {...field} value={field.value ?? ""} placeholder="e.g. Vegan, Halal" /></FormControl>
+                                        <FormControl><Input {...field} value={field.value} placeholder="e.g. Vegan, Halal" /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )} />
@@ -178,7 +178,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                     <FormItem>
                                         <FormLabel>Allergen Notes</FormLabel>
                                         <FormControl>
-                                            <Textarea {...field} value={field.value ?? ""} placeholder="Cross-contamination risks?" className="h-24" />
+                                            <Textarea {...field} value={field.value} placeholder="Cross-contamination risks?" className="h-24" />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>

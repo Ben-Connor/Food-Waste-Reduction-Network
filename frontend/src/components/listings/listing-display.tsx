@@ -34,7 +34,7 @@ export const ListingDisplay = ({
             <div className="flex flex-col flex-1 gap-6 w-full">
                 <div className="flex w-full aspect-square overflow-hidden rounded-xl border bg-muted">
                     <img
-                        src={listing.imageUrl}
+                        src={listing.imageUrl ?? undefined}
                         alt={listing.title}
                         className="w-full h-full object-cover"
                     />
