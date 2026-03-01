@@ -12,6 +12,7 @@ from .schemas import (
 )
 from ...lib.dependencies import SessionDep, UserDep
 from ....database.tables import UserTable, RatingTable
+from ....database.tables.user import UserBlock as UserBlockTable
 from ....database.statements import id_in_selection
 from ...lib.consts import RouterTag
 from ....lib import conditional_model_dump
@@ -112,6 +113,27 @@ def update_user(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Failed to update user.")
 
     return PatchUserResponseSchema(user=updated_user)
+
+
+@_router.post("/block/{target_user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def block_user(
+    target_user_id: int,
+    session: SessionDep,
+    user: UserDep,
+) -> None:
+    if user.id == target_user_id:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="You cannot block yourself.")
+
+    stmt = insert(UserBlockTable).values(blocker_id=user.id, blocked_id=target_user_id)
+    try:
+        session.execute(stmt)
+        session.commit()
+    except IntegrityError:
+        # User is already blocked or target doesn't exist
+        session.rollback()
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Unable to block user.")
+
+    return
 
 
 router.include_router(_router, tags=[RouterTag.USER])

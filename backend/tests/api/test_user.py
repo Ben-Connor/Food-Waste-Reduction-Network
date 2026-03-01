@@ -8,8 +8,8 @@ from src.api.routers.user.schemas import (
 )
 from src.database.tables import UserTable
 
-from ..lib.queries import insert_user
-from ..lib.consts import USER_002
+from ..lib.queries import insert_block, insert_listing, insert_user
+from ..lib.consts import LISTING_001, USER_002
 
 
 def test_get_current_user(client: TestClient, user: UserTable) -> None:
@@ -97,3 +97,13 @@ def test_rate_user_self_rating_rejected(client: TestClient, user: UserTable) -> 
 def test_rate_user_unknown_target_user(client: TestClient) -> None:
     response = client.post("api/v1/users/rating/999999999", json={"rating": 5})
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+def test_user_blocking(client: TestClient, user: UserTable, session: BegunSession) -> None:
+    other_user = insert_user(session, USER_002)
+    insert_block(session, blocker_id=user.id, blocked_id=other_user.id)
+    insert_listing(session, LISTING_001, lister_id=other_user.id)
+
+    response = response = client.get("api/v1/listings")
+    data = response.json()
+    assert data == {"listings": []}

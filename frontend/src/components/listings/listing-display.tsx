@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, Calendar, Info, AlertTriangle, Package, MessageSquare, Check } from "lucide-react"
+import { blockUser } from "@/lib/mutations/user"
+import { toast } from "sonner"
 
 interface ListingDisplayProps {
     listing: BackendListing
@@ -43,7 +45,7 @@ export const ListingDisplay = ({
             <div className="flex flex-col flex-1 gap-6 w-full">
                 <div className="flex w-full aspect-square overflow-hidden rounded-xl border bg-muted">
                     <img
-                        src={listing.imageUrl}
+                        src={listing.imageUrl ?? undefined}
                         alt={listing.title}
                         className="w-full h-full object-cover"
                     />
@@ -202,6 +204,23 @@ export const ListingDisplay = ({
                             >
                                 <MessageSquare className="mr-2 h-4 w-4" />
                                 Message Poster
+                            </Button>
+
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-muted-foreground hover:text-destructive"
+                                onClick={async () => {
+                                    try {
+                                        await blockUser(listing.listerId)
+                                        toast.success("User blocked. Their listings will no longer appear in your feed.")
+                                    } catch {
+                                        toast.error("Failed to block user.")
+                                    }
+                                }}
+                            >
+                                <AlertTriangle className="mr-2 h-4 w-4" />
+                                Block User
                             </Button>
                         </div>
                     )}

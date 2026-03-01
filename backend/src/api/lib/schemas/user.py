@@ -22,4 +22,4 @@ class RatingAPIOutputSchema(APISchema):
 
 
 class RatingAPIUpdateSchema(APISchema):
-    score: int | None = None
+    rating: int | None = None

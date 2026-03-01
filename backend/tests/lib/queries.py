@@ -3,7 +3,7 @@ from datetime import timezone, datetime, timedelta
 from sqlmodel import insert
 
 from src.database import BegunSession
-from src.database.tables import UserTable, AuthenticationSessionTable, ListingTable
+from src.database.tables import UserTable, AuthenticationSessionTable, ListingTable, UserBlockTable
 from src.lib.models import UserModel, AuthenticationSessionModel, ListingModel
 
 
@@ -23,6 +23,17 @@ def insert_user(session: BegunSession, user_model: UserModel) -> UserTable:
     if user is None:
         raise RuntimeError(f"Error inserting {user_model=}.")
     return user
+
+
+def insert_block(session: BegunSession, *, blocker_id: int, blocked_id: int) -> UserBlockTable:
+    block = session.scalar(
+        insert(UserBlockTable)
+        .values(blocker_id=blocker_id, blocked_id=blocked_id)
+        .returning(UserBlockTable)
+    )
+    if block is None:
+        raise RuntimeError(f"Error inserting {blocker_id=}.")
+    return block
 
 
 def insert_authentication_session(

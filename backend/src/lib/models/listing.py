@@ -16,12 +16,12 @@ class Listing(SQLModel):
     category: ListingCategory = Field(index=True)
     quantity_description: str
     approximate_location: str = Field(index=True)
-    pickup_instructions: str | None = None
+    pickup_instructions: str = ""
     expiry_date: datetime = Field(sa_column=Column(DateTime(timezone=True), index=True))
     status: ListingStatus = Field(default=ListingStatus.AVAILABLE, index=True)
     allergens: list[Allergen] = Field(sa_column=Column(ARRAY(String)))
-    allergen_notes: str | None = None
-    dietary_info: str | None = None
-    image_url: str
+    allergen_notes: str = ""
+    dietary_info: str = ""
+    image_url: str | None = None
     safety_questionnaire_completed: bool = False
     reserved_by: int | None = None

@@ -30,7 +30,6 @@ def seed_database() -> None:
         )
         session.add(user_table)
         session.flush()
-        session.refresh(user_table)
 
         listings = [
             ListingTable(
@@ -61,7 +60,7 @@ def seed_database() -> None:
                 allergens=[],
                 allergen_notes=None,
                 dietary_info="Vegan, Organic",
-                image_url="https://images.unsplash.com/photo-1560806887-1e4cd0b6fd6c",
+                image_url=None,
                 safety_questionnaire_completed=True,
                 lister_id=user_table.id,
             ),
@@ -70,5 +69,4 @@ def seed_database() -> None:
         for listing in listings:
             session.add(listing)
 
-        session.commit()
-        LOGGER.info("Database seeded successfully.")
+    LOGGER.info("Database seeded successfully.")

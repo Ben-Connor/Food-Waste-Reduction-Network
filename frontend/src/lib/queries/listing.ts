@@ -7,7 +7,7 @@ export const getListings = async (): Promise<BackendListing[]> => {
     return ListingsResponseSchema.parse(res).listings
 }
 
-export const fetchUserListings = async (userId: string): Promise<BackendListing[]> => {
+export const getUserListings = async (userId: string): Promise<BackendListing[]> => {
     const searchParams = new URLSearchParams()
     searchParams.append("listerId", userId)
 
