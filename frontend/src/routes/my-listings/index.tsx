@@ -2,7 +2,7 @@ import { RouteUrl, QueryKey } from "@/lib/consts"
 import { createFileRoute } from "@tanstack/react-router"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState, useMemo } from "react"
-import { fetchUserListings, fetchReservedListings } from "@/lib/queries/listing"
+import { getUserListings, fetchReservedListings } from "@/lib/queries/listing"
 import { collectListing } from "@/lib/mutations/listings"
 import { ListingsTable } from "@/components/listings/listings-table"
 import { ListingStatus } from "@/lib/types"
@@ -32,7 +32,7 @@ const MyListingsPage = () => {
 
     const { data: postedListings = [] } = useQuery({
         queryKey: [QueryKey.MY_LISTINGS, user?.id],
-        queryFn: () => fetchUserListings(String(user!.id)),
+        queryFn: () => getUserListings(String(user!.id)),
         enabled: !!user,
     })
 
