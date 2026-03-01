@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Query
 from typing import Annotated
-from sqlmodel import select, update, insert, delete
+from sqlmodel import select, update, insert, delete, col
 
 from .schemas import (
     PatchListingRequestSchema,
@@ -15,6 +15,7 @@ from .schemas import (
 )
 from ...lib.dependencies import SessionDep, UserDep
 from ....database.tables import ListingTable
+from ....database.tables.user import UserBlock as UserBlockTable
 from ....database.statements import id_in_selection
 from ...lib.consts import RouterTag
 from ....lib.models.lib.consts import ListingStatus
@@ -28,8 +29,12 @@ _router = APIRouter()
 def get_listings(
     session: SessionDep,
     query: Annotated[GetListingsQueryParameters, Query()],
+    user: UserDep,
 ) -> GetListingsResponseSchema:
     selection = select(ListingTable)
+
+    blocked_subquery = select(UserBlockTable.blocked_id).where(UserBlockTable.blocker_id == user.id)
+    selection = selection.where(col(ListingTable.lister_id).notin_(blocked_subquery))
 
     if query.lister_id is not None:
         selection = selection.where(ListingTable.lister_id == query.lister_id)

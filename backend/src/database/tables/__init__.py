@@ -7,6 +7,7 @@ from .lib import create_tables, drop_tables
 from .user import (
     Rating as RatingTable,
     User as UserTable,
+    UserBlock as UserBlockTable,
 )
 from .listing import Listing as ListingTable
 
@@ -20,4 +21,5 @@ __all__ = [
     "DATABASE_METADATA",
     "create_tables",
     "drop_tables",
+    "UserBlockTable",
 ]
