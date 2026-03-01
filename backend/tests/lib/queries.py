@@ -78,3 +78,4 @@ def insert_listing(
     if listing is None:
         raise RuntimeError(f"Error inserting {listing_model=}.")
     return listing
+    

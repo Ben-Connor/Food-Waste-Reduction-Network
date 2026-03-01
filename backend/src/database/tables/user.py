@@ -4,6 +4,8 @@ from sqlmodel import Field, Relationship
 from ...lib.models.lib import EntityTableModel, TableModel
 from ...lib.models import RatingModel, UserModel
 
+from .reports import Reports
+
 if TYPE_CHECKING:
     from .auth import OAuthAccount, AuthenticationSession
     from .listing import Listing
