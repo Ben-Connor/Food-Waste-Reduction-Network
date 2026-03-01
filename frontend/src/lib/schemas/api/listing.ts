@@ -10,7 +10,7 @@ export const ListingSchema = z.object({
     category: z.nativeEnum(ListingCategory),
     quantityDescription: z.string(),
     approximateLocation: z.string(),
-    pickupInstructions: z.string().nullable(),
+    pickupInstructions: z.string(),
     expiryDate: z.coerce.date(),
     status: z.nativeEnum(ListingStatus),
     allergens: z.array(z.nativeEnum(Allergen)),

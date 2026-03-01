@@ -1,6 +1,7 @@
-from .database_model import DatabaseModel
+from .table_model import TableModel, EntityTableModel
 
 
 __all__ = [
-    "DatabaseModel",
+    "TableModel",
+    "EntityTableModel",
 ]

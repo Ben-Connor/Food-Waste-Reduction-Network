@@ -61,7 +61,7 @@ def seed_database() -> None:
                 allergens=[],
                 allergen_notes=None,
                 dietary_info="Vegan, Organic",
-                image_url="https://images.unsplash.com/photo-1560806887-1e4cd0b6fd6c",
+                image_url=None,
                 safety_questionnaire_completed=True,
                 lister_id=user_table.id,
             ),

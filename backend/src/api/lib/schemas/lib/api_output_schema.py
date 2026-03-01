@@ -8,7 +8,7 @@ from sqlmodel import SQLModel
 from sqlalchemy.sql.type_api import TypeEngine
 
 from ..schemas import APISchema
-from .....lib.models.lib import DatabaseModel
+from .....lib.models.lib import TableModel
 
 
 def _python_type(column: Column[TypeEngine[Any]]) -> Any:
@@ -19,12 +19,12 @@ def _python_type(column: Column[TypeEngine[Any]]) -> Any:
 
 
 @overload  # type: ignore[misc]
-def api_output_schema[TDatabaseModel: DatabaseModel, TSchema: SQLModel](
+def api_output_schema[TDatabaseModel: TableModel, TSchema: SQLModel](
     table: type[TDatabaseModel],
 ) -> Callable[[type[TSchema]], Annotated[type[TDatabaseModel], type[TSchema]]]: ...
 
 
-def api_output_schema[TDatabaseModel: DatabaseModel, TSchema: APISchema](  # type: ignore[misc]
+def api_output_schema[TDatabaseModel: TableModel, TSchema: APISchema](  # type: ignore[misc]
     table: type[TDatabaseModel],
 ) -> Callable[[type[TSchema]], type[TSchema]]:
     def _api_output_schema(cls: type[TSchema]) -> type[TSchema]:

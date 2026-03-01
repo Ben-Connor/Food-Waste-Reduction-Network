@@ -6,7 +6,7 @@ from sqlalchemy import Engine
 from sqlmodel import Table
 
 from .consts import _DATABASE_METADATA
-from ....lib.models.lib import DatabaseModel
+from ....lib.models.lib import TableModel
 
 
 def create_tables(
@@ -21,7 +21,7 @@ def drop_tables(
     _DATABASE_METADATA.drop_all(engine, tables=tables, checkfirst=checkfirst)
 
 
-def unique[T: type[DatabaseModel]](
+def unique[T: type[TableModel]](
     *columns: str | Column[Any] | DDLConstraintColumnRole,
     name: str | None = None,
     deferrable: bool | None = None,

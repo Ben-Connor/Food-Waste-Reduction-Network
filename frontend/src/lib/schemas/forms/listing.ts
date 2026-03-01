@@ -7,12 +7,12 @@ export const ListingFormSchema = z.object({
     category: z.nativeEnum(ListingCategory),
     quantityDescription: z.string().min(1, "Quantity description is required"),
     approximateLocation: z.string().min(1, "Approximate location is required"),
-    pickupInstructions: z.string().nullable(),
+    pickupInstructions: z.string(),
     expiryDate: z.coerce.date(),
-    allergens: z.array(z.nativeEnum(Allergen)),
-    allergenNotes: z.string().nullable(),
+    allergens: z.array(z.nativeEnum(Allergen)).optional(),
+    allergenNotes: z.string(),
     dietaryInfo: z.string().min(1, "Dietary info is required"),
-    imageUrl: z.string().url("Must be a valid URL").nullable(),
+    imageUrl: z.string().url("Must be a valid URL").or(z.literal("")).optional(),
 })
 
 export type ListingFormValues = z.infer<typeof ListingFormSchema>

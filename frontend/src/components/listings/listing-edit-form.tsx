@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ListingFormSchema, ListingFormValues } from "@/lib/schemas/forms/listing"
-import { BackendListing, ListingCategory } from "@/lib/types"
+import { BackendListing } from "@/lib/types"
 import { SharedListingForm } from "./shared-listing-form"
 
 interface ListingEditFormProps {
@@ -15,17 +15,9 @@ export const ListingEditForm = ({ listing, isUpdating, onCancel, onSubmit }: Lis
     const form = useForm<ListingFormValues>({
         resolver: zodResolver(ListingFormSchema),
         defaultValues: {
-            title: listing.title,
-            description: listing.description,
-            category: listing.category,
-            quantityDescription: listing.quantityDescription,
-            approximateLocation: listing.approximateLocation,
-            pickupInstructions: listing.pickupInstructions,
-            expiryDate: listing.expiryDate,
-            allergenNotes: listing.allergenNotes,
-            dietaryInfo: listing.dietaryInfo,
-            imageUrl: listing.imageUrl,
-            allergens: listing.allergens,
+            ...listing,
+            imageUrl: listing.imageUrl ?? "",
+            allergenNotes: listing.allergenNotes ?? "",
         },
     })
 
@@ -38,6 +30,7 @@ export const ListingEditForm = ({ listing, isUpdating, onCancel, onSubmit }: Lis
                 onSubmit({
                     ...listing,
                     ...data,
+                    imageUrl: data.imageUrl || null,
                 })
             }}
             submitLabel="Save Changes"

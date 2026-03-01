@@ -14,9 +14,9 @@ export const getListings = async (): Promise<BackendListing[]> => {
     return x.data.listings
 }
 
-export const fetchUserListings = async (userId: string): Promise<BackendListing[]> => {
+export const getUserListings = async (userId: string): Promise<BackendListing[]> => {
     const searchParams = new URLSearchParams()
-    searchParams.append("lister_id", userId)
+    searchParams.append("listerId", userId)
 
     const res = await api.get("listings/", { searchParams }).json()
     return ListingsResponseSchema.parse(res).listings

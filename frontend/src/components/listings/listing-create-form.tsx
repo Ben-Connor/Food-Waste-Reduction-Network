@@ -14,17 +14,7 @@ export const ListingCreateForm = ({ isSubmitting, onCancel, onSubmit }: ListingC
     const form = useForm<ListingFormValues>({
         resolver: zodResolver(ListingFormSchema),
         defaultValues: {
-            title: "",
-            description: "",
-            category: "" as unknown as ListingCategory,
-            quantityDescription: "",
-            approximateLocation: "",
-            pickupInstructions: null,
             expiryDate: new Date(),
-            allergenNotes: null,
-            dietaryInfo: "",
-            imageUrl: "",
-            allergens: [],
         },
     })
 
