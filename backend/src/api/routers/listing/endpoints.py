@@ -33,7 +33,6 @@ def get_listings(
 ) -> GetListingsResponseSchema:
     selection = select(ListingTable)
 
-    # Filter out blocked users
     blocked_subquery = select(UserBlockTable.blocked_id).where(UserBlockTable.blocker_id == user.id)
     selection = selection.where(col(ListingTable.lister_id).notin_(blocked_subquery))
 

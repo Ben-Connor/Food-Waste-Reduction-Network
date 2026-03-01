@@ -11,10 +11,10 @@ from sqlmodel import select, insert, and_, func, col
 from sqlmodel.sql.expression import SelectOfScalar
 from sqlalchemy.dialects.postgresql import ARRAY, ENUM
 
-from ...lib.models.lib import DatabaseModel
+from ...lib.models.lib import EntityTableModel
 
 
-def record_count(table: type[DatabaseModel]) -> SelectOfScalar[int]:
+def record_count(table: type[EntityTableModel]) -> SelectOfScalar[int]:
     return select(func.count(col(table.id)))
 
 
@@ -27,11 +27,11 @@ def _literal[T](literal_: T) -> BindParameter[T] | Cast[T]:
     return literal(literal_)
 
 
-def from_select_insertion[T: DatabaseModel](
+def from_select_insertion[T: EntityTableModel](
     table: type[T],
     data: Mapping[Annotated[Any, DMLColumnRole], Any],
     *,
-    joins: Mapping[type[DatabaseModel], int],
+    joins: Mapping[type[EntityTableModel], int],
 ) -> ReturningInsert[tuple[T]]:
     if not joins:
         raise ValueError(f"Joins {joins} must be non-empty.") from None
@@ -58,7 +58,7 @@ def from_select_insertion[T: DatabaseModel](
     )
 
 
-def upsert[T: DatabaseModel](table: type[T]) -> PostgreSQLInsert:
+def upsert[T: EntityTableModel](table: type[T]) -> PostgreSQLInsert:
     stmt = postgresql_insert(table)
     return stmt.on_conflict_do_update(
         index_elements=(table.id,),  # type: ignore[arg-type]

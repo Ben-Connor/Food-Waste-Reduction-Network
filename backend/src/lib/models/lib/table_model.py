@@ -9,8 +9,7 @@ from sqlalchemy import FromClause, DateTime
 from sqlmodel import Field, SQLModel
 
 
-class DatabaseModel(SQLModel):
-    id: int = Field(primary_key=True)
+class TableModel(SQLModel):
     created_at: datetime = Field(  # type: ignore[call-overload]
         sa_type=DateTime(timezone=True), sa_column_kwargs={"server_default": func.now()}
     )
@@ -28,3 +27,7 @@ class DatabaseModel(SQLModel):
         if not hasattr(cls, "__table_args__"):
             return []
         return list(cast(type[DeclarativeBase], cls).__table_args__)
+
+
+class EntityTableModel(TableModel):
+    id: int = Field(primary_key=True)

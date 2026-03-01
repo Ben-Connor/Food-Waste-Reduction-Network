@@ -1,10 +1,10 @@
 from sqlalchemy import ColumnElement
 from sqlalchemy.sql.expression import Select
 
-from ....lib.models.lib import DatabaseModel
+from ....lib.models.lib import EntityTableModel
 
 
-def id_in_selection[T: DatabaseModel](
+def id_in_selection[T: EntityTableModel](
     cls: type[T], selection: Select[tuple[T]]
 ) -> ColumnElement[bool]:
     return (

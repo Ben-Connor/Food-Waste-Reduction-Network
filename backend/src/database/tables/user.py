@@ -1,7 +1,7 @@
 from typing import Optional, TYPE_CHECKING
 from sqlmodel import Field, Relationship
 
-from ...lib.models.lib import DatabaseModel
+from ...lib.models.lib import EntityTableModel, TableModel
 from ...lib.models import RatingModel, UserModel
 
 if TYPE_CHECKING:
@@ -9,14 +9,14 @@ if TYPE_CHECKING:
     from .listing import Listing
 
 
-class UserBlock(DatabaseModel, table=True):
+class UserBlock(TableModel, table=True):
     __tablename__ = "user_blocks"
 
     blocker_id: int = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
     blocked_id: int = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
 
 
-class User(UserModel, DatabaseModel, table=True):
+class User(UserModel, EntityTableModel, table=True):
     __tablename__ = "users"
 
     oauth_accounts: list["OAuthAccount"] = Relationship(back_populates="user", cascade_delete=True)
@@ -54,7 +54,7 @@ class User(UserModel, DatabaseModel, table=True):
     )
 
 
-class Rating(RatingModel, DatabaseModel, table=True):
+class Rating(RatingModel, EntityTableModel, table=True):
     __tablename__ = "ratings"
 
     rater_id: int = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
