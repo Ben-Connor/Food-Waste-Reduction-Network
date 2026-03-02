@@ -25,6 +25,7 @@ export const ListingCreateForm = ({ isSubmitting, onCancel, onSubmit }: ListingC
             dietaryInfo: "",
             imageUrl: "",
             allergens: [],
+            safetyQuestionnaireCompleted: false,
         },
     })
 
