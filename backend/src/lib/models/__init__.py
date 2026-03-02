@@ -3,6 +3,7 @@ from .auth import (
     AuthenticationSession as AuthenticationSessionModel,
 )
 from .listing import Listing as ListingModel
+from .message import Message as MessageModel
 from .user import (
     Rating as RatingModel,
     User as UserModel,
@@ -16,5 +17,6 @@ __all__ = [
     "AuthenticationSessionModel",
     "RatingModel",
     "ListingModel",
+    "MessageModel",
     "ListingStatus",
 ]

@@ -20,6 +20,7 @@ interface ListingDisplayProps {
     onReserve: () => void
     onUnreserve: () => void
     onCollect: () => void
+    onMessage: () => void
 }
 
 export const ListingDisplay = ({
@@ -34,7 +35,8 @@ export const ListingDisplay = ({
     onDelete,
     onReserve,
     onUnreserve,
-    onCollect
+    onCollect,
+    onMessage
 }: ListingDisplayProps) => {
     const isAvailable = listing.status === ListingStatus.AVAILABLE
     const isReserved = listing.status === ListingStatus.RESERVED
@@ -201,6 +203,7 @@ export const ListingDisplay = ({
                                 variant="secondary"
                                 size="lg"
                                 className="w-full text-base h-12 transition-all active:scale-95"
+                                onClick={onMessage}
                             >
                                 <MessageSquare className="mr-2 h-4 w-4" />
                                 Message Poster
