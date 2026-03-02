@@ -5,8 +5,8 @@ export const UserSchema = z.object({
     createdAt: z.coerce.date(),
     updatedAt: z.coerce.date(),
     username: z.string(),
-    email: z.string().nullable(),
-    image: z.string().nullable().optional(),
+    email: z.string(),
+    image: z.string().nullable(),
 })
 
 export const UserResponseSchema = z.object({
