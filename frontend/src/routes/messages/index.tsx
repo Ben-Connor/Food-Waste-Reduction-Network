@@ -7,6 +7,8 @@ import { QueryKey } from "@/lib/consts"
 import { useUserStore } from "@/lib/stores/user"
 import { getConversations, getConversation, BackendConversationSummary } from "@/lib/queries/message"
 import { sendMessage, markMessagesAsRead } from "@/lib/mutations/message"
+import { blockUser } from "@/lib/mutations/user"
+import { toast } from "sonner"
 import { BackendMessage } from "@/lib/types"
 
 import { Button } from "@/components/ui/button"
@@ -16,7 +18,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import { IconSend, IconMessage } from "@tabler/icons-react"
+import { IconSend, IconMessage, IconBan } from "@tabler/icons-react"
 
 export const Route = createFileRoute("/messages/")({
     validateSearch: (search: Record<string, unknown>) => {
@@ -195,9 +197,27 @@ const MessagesPage = () => {
                                         {selectedConversation?.partnerUsername?.charAt(0).toUpperCase() ?? "?"}
                                     </AvatarFallback>
                                 </Avatar>
-                                <span className="font-semibold">
+                                <span className="font-semibold flex-1">
                                     {selectedConversation?.partnerUsername ?? "User"}
                                 </span>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-muted-foreground hover:text-destructive"
+                                    onClick={async () => {
+                                        try {
+                                            await blockUser(selectedPartnerId!)
+                                            toast.success("User blocked.")
+                                            setSelectedPartnerId(null)
+                                            queryClient.invalidateQueries({ queryKey: [QueryKey.CONVERSATIONS] })
+                                        } catch {
+                                            toast.error("Failed to block user.")
+                                        }
+                                    }}
+                                >
+                                    <IconBan className="h-4 w-4 mr-1" />
+                                    Block
+                                </Button>
                             </div>
 
                             {/* Messages */}
