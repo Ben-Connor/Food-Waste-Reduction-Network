@@ -18,6 +18,7 @@ const CreateListingPage = () => {
         mutationFn: createListing,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
+            queryClient.invalidateQueries({ queryKey: [QueryKey.MY_LISTINGS] })
             navigate({ to: RouteUrl.LISTINGS.toString() })
         }
     })

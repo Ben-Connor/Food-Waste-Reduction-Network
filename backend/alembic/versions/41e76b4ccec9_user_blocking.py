@@ -14,7 +14,7 @@ import alembic.op as op
 
 # --- ALEMBIC REVISION IDENTIFIERS ---
 revision: str = "41e76b4ccec9"
-down_revision: str | None = "29952e1976d4"
+down_revision: str | None = "a1b2c3d4e5f6"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

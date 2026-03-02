@@ -18,6 +18,7 @@ export const ListingSchema = z.object({
     dietaryInfo: z.string(),
     imageUrl: z.string().url().nullable(),
     safetyQuestionnaireCompleted: z.boolean(),
+    reservedBy: z.number().nullable(),
     listerId: z.number(),
 })
 

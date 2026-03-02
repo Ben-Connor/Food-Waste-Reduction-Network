@@ -53,6 +53,13 @@ class User(UserModel, EntityTableModel, table=True):
         },
     )
 
+    listings_reserved: list["Listing"] = Relationship(
+        back_populates="reserver",
+        sa_relationship_kwargs={
+            "foreign_keys": "Listing.reserved_by",
+        },
+    )
+
 
 class Rating(RatingModel, EntityTableModel, table=True):
     __tablename__ = "ratings"

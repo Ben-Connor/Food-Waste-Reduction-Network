@@ -10,23 +10,34 @@ import { toast } from "sonner"
 interface ListingDisplayProps {
     listing: BackendListing
     isOwner: boolean
+    isReserver: boolean
     isReserving: boolean
+    isUnreserving: boolean
     isDeleting: boolean
+    isCollecting: boolean
     onEdit: () => void
     onDelete: () => void
     onReserve: () => void
+    onUnreserve: () => void
+    onCollect: () => void
 }
 
 export const ListingDisplay = ({
     listing,
     isOwner,
+    isReserver,
     isReserving,
+    isUnreserving,
     isDeleting,
+    isCollecting,
     onEdit,
     onDelete,
-    onReserve
+    onReserve,
+    onUnreserve,
+    onCollect
 }: ListingDisplayProps) => {
     const isAvailable = listing.status === ListingStatus.AVAILABLE
+    const isReserved = listing.status === ListingStatus.RESERVED
 
     return (
         <div className="flex w-full flex-col md:flex-row gap-8">
@@ -142,6 +153,18 @@ export const ListingDisplay = ({
                             >
                                 Edit Listing Details
                             </Button>
+                            {isReserved && (
+                                <Button
+                                    variant="default"
+                                    size="lg"
+                                    className="flex-1 text-base h-12 transition-all active:scale-95 bg-green-600 hover:bg-green-700"
+                                    disabled={isCollecting}
+                                    onClick={onCollect}
+                                >
+                                    <Check className="mr-2 h-4 w-4" />
+                                    {isCollecting ? "Marking as Collected..." : "Mark as Collected"}
+                                </Button>
+                            )}
                             <Button
                                 variant="destructive"
                                 size="lg"
@@ -154,14 +177,26 @@ export const ListingDisplay = ({
                         </div>
                     ) : (
                         <div className="flex flex-col gap-3 w-full">
-                            <Button
-                                size="lg"
-                                className="w-full text-lg h-14 transition-all active:scale-95"
-                                disabled={!isAvailable || isReserving}
-                                onClick={onReserve}
-                            >
-                                {isReserving ? "Confirming Reservation..." : isAvailable ? "Reserve this Item" : "Currently Unavailable"}
-                            </Button>
+                            {isReserved && isReserver ? (
+                                <Button
+                                    variant="outline"
+                                    size="lg"
+                                    className="w-full text-lg h-14 transition-all active:scale-95"
+                                    disabled={isUnreserving}
+                                    onClick={onUnreserve}
+                                >
+                                    {isUnreserving ? "Cancelling..." : "Cancel Reservation"}
+                                </Button>
+                            ) : (
+                                <Button
+                                    size="lg"
+                                    className="w-full text-lg h-14 transition-all active:scale-95"
+                                    disabled={!isAvailable || isReserving}
+                                    onClick={onReserve}
+                                >
+                                    {isReserving ? "Confirming Reservation..." : isAvailable ? "Reserve this Item" : "Currently Unavailable"}
+                                </Button>
+                            )}
                             <Button
                                 variant="secondary"
                                 size="lg"

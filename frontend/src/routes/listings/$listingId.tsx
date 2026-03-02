@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { RouteUrl, QueryKey } from "@/lib/consts"
 import { getListingById } from "@/lib/queries/listing"
-import { reserveListing, updateListing, deleteListing } from "@/lib/mutations/listings"
+import { reserveListing, unreserveListing, updateListing, deleteListing, collectListing } from "@/lib/mutations/listings"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -31,12 +31,27 @@ const ListingPage = () => {
     })
 
     const isOwner = listing ? listing.listerId === user?.id : false
+    const isReserver = listing ? listing.reservedBy === user?.id : false
 
     const reserveMutation = useMutation({
         mutationFn: reserveListing,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
             navigate({ to: RouteUrl.LISTINGS.toString() })
+        }
+    })
+
+    const unreserveMutation = useMutation({
+        mutationFn: unreserveListing,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
+        }
+    })
+
+    const collectMutation = useMutation({
+        mutationFn: collectListing,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
         }
     })
 
@@ -86,12 +101,14 @@ const ListingPage = () => {
             <div className="flex flex-col w-full max-w-5xl gap-6">
 
                 <div className="flex w-full justify-start">
-                    <Link to={RouteUrl.LISTINGS.toString()}>
-                        <Button variant="ghost" className="pl-0 hover:bg-transparent hover:underline">
-                            <ChevronLeft className="mr-2 h-4 w-4" />
-                            Back to Listings
-                        </Button>
-                    </Link>
+                    <Button
+                        variant="ghost"
+                        className="pl-0 hover:bg-transparent hover:underline"
+                        onClick={() => window.history.back()}
+                    >
+                        <ChevronLeft className="mr-2 h-4 w-4" />
+                        Back
+                    </Button>
                 </div>
 
                 {isEditing ? (
@@ -105,11 +122,16 @@ const ListingPage = () => {
                     <ListingDisplay
                         listing={listing}
                         isOwner={isOwner}
+                        isReserver={isReserver}
                         isReserving={reserveMutation.isPending}
+                        isUnreserving={unreserveMutation.isPending}
                         isDeleting={deleteMutation.isPending}
+                        isCollecting={collectMutation.isPending}
                         onEdit={() => setIsEditing(true)}
                         onDelete={() => deleteMutation.mutate(listing.id)}
                         onReserve={() => reserveMutation.mutate(listing.id)}
+                        onUnreserve={() => unreserveMutation.mutate(listing.id)}
+                        onCollect={() => collectMutation.mutate(listing.id)}
                     />
                 )}
 

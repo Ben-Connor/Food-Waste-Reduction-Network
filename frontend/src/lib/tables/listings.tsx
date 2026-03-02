@@ -136,7 +136,7 @@ export const listingColumns: ColumnDef<BackendListing>[] = [
         cell: ({ row }) => (
             <div className="flex flex-row gap-2 justify-end pr-3">
                 <Link to="/listings/$listingId" params={{ listingId: row.original.id.toString() }}>
-                    <Button size="sm">Reserve</Button>
+                    <Button size="sm">View</Button>
                 </Link>
             </div>
         ),

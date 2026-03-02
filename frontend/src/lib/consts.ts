@@ -1,10 +1,11 @@
-import { IconList } from "@tabler/icons-react"
+import { IconList, IconClipboardList } from "@tabler/icons-react"
 import { Sidebar } from "./types"
 
 export enum RouteUrl {
     DASHBOARD = "/",
     LISTINGS = "/listings/",
     LISTING = "/listings/$listingId",
+    MY_LISTINGS = "/my-listings/",
     LOGIN = "/login",
 }
 
@@ -15,6 +16,11 @@ export const SIDEBAR = {
             url: RouteUrl.LISTINGS,
             icon: IconList,
         },
+        {
+            title: "My Listings",
+            url: RouteUrl.MY_LISTINGS,
+            icon: IconClipboardList,
+        },
     ],
 } satisfies Sidebar
 
@@ -24,6 +30,7 @@ export enum QueryKey {
     USER = "fwrn/user",
     USER_LISTINGS = "fwrn/user-listings",
     LISTINGS = "fwrn/listings",
+    MY_LISTINGS = "fwrn/my-listings",
 }
 
 export enum AuthProvider {
