@@ -13,4 +13,4 @@ POSTGRESQL_CONTAINER_HEALTHCHECK = {
     "start_period": 1_000_000_000,
 }
 NO_USER_TABLES = ["alembic_version"]
-N_TABLES = 8
+N_TABLES = 9

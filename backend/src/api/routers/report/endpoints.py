@@ -1,8 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
-from typing import Annotated
-from sqlmodel import select, insert
+from sqlmodel import insert
 from sqlalchemy.exc import IntegrityError
-from psycopg2.errors import ForeignKeyViolation
 
 from .schemas import (
     PostReportRequestSchema,
@@ -27,19 +25,14 @@ def create_report(
     user: UserDep,
 ) -> PostReportResponseSchema:
     values = report_data.model_dump()
-    stmt = (
-        insert(ReportsTable)
-        .values(**values, reporter_id=user.id)
-        .returning(ReportsTable)
-    )
+    stmt = insert(ReportsTable).values(**values, reporter_id=user.id).returning(ReportsTable)
     try:
         new_report = session.scalar(stmt)
     except IntegrityError as exc:
-        # if the listing_id FK is invalid
-        if isinstance(exc.orig, ForeignKeyViolation):
+        if hasattr(exc.orig, "pgcode") and exc.orig.pgcode == "23503":
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
-                detail="Cannot report a non‑existent listing.",
+                detail="Cannot report a non-existent listing.",
             )
         raise
     if new_report is None:

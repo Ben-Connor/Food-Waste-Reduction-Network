@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from .lib import api_output_schema
 from .schemas import APISchema
 from ....database.tables import ReportsTable
@@ -11,5 +9,4 @@ class ReportAPIOutputSchema(APISchema):
 
 
 class ReportAPIUpdateSchema(APISchema):
-    reason: str 
-
+    reason: str
