@@ -47,7 +47,7 @@ class FWRNConfiguration(BaseSettings):
     def starlette_configuration(self) -> Config:
         return Config(environ=self.model_dump())
 
-    ALLOWED_UNIVERSITY_EMAIL_DOMAINS: list[str]
+    ALLOWED_UNIVERSITY_EMAIL_DOMAINS: list[str] = []
 
 
 def _get_configuration() -> FWRNConfiguration:
