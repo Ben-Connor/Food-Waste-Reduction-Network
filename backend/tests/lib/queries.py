@@ -3,7 +3,13 @@ from datetime import timezone, datetime, timedelta
 from sqlmodel import insert
 
 from src.database import BegunSession
-from src.database.tables import UserTable, AuthenticationSessionTable, ListingTable, UserBlockTable, MessageTable
+from src.database.tables import (
+    UserTable,
+    AuthenticationSessionTable,
+    ListingTable,
+    UserBlockTable,
+    MessageTable,
+)
 from src.lib.models import UserModel, AuthenticationSessionModel, ListingModel, MessageModel
 
 

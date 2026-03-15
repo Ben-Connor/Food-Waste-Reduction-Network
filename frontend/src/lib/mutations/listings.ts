@@ -36,3 +36,14 @@ export const createListing = async (listing: ListingFormValues): Promise<Backend
     const res = await api.post("listings/", { json: payload }).json()
     return ListingResponseSchema.parse(res).listing
 }
+
+// Reports a listing for review. The backend requires a `reason` field, so callers should
+// prompt the user or otherwise supply a human-readable description.
+export const reportListing = async (
+    listingId: number,
+    reason: string
+): Promise<void> => {
+    // we don't currently parse the response since consumers only need to know
+    // whether the request succeeded.
+    await api.post("reports/", { json: { listing_id: listingId, reason } })
+}

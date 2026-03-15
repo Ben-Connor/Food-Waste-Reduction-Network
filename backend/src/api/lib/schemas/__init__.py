@@ -6,6 +6,7 @@ from .user import RatingAPIOutputSchema, RatingAPIUpdateSchema, UserAPIOutputSch
 from .listing import ListingAPIOutputSchema, ListingAPIUpdateSchema
 from .message import MessageAPIOutputSchema
 from .schemas import APISchema, RequestSessionSchema
+from .report import ReportAPIOutputSchema, ReportAPIUpdateSchema
 
 
 __all__ = [
@@ -19,4 +20,6 @@ __all__ = [
     "ListingAPIOutputSchema",
     "ListingAPIUpdateSchema",
     "MessageAPIOutputSchema",
+    "ReportAPIOutputSchema",
+    "ReportAPIUpdateSchema",
 ]

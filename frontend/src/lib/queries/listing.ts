@@ -4,7 +4,11 @@ import api from "../api"
 
 export const getListings = async (): Promise<BackendListing[]> => {
     const res = await api.get("listings").json()
-    return ListingsResponseSchema.parse(res).listings
+    const x = ListingsResponseSchema.safeParse(res)
+    if (!x.success) {
+        throw new Error("Failed to parse listings response")
+    }
+    return x.data.listings
 }
 
 export const getUserListings = async (userId: string): Promise<BackendListing[]> => {

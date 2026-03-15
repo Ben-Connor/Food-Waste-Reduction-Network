@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from .auth import OAuthAccount, AuthenticationSession
     from .listing import Listing
     from .message import Message
+    from .reports import Reports
 
 
 class UserBlock(TableModel, table=True):
@@ -73,6 +74,11 @@ class User(UserModel, EntityTableModel, table=True):
         sa_relationship_kwargs={
             "foreign_keys": "Message.receiver_id",
         },
+    )
+    reports: list["Reports"] = Relationship(
+        back_populates="reporter",
+        cascade_delete=True,
+        sa_relationship_kwargs={"foreign_keys": "Reports.reporter_id"},
     )
 
 
