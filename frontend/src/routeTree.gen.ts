@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MyListingsIndexRouteImport } from './routes/my-listings/index'
+import { Route as MessagesIndexRouteImport } from './routes/messages/index'
 import { Route as ListingsIndexRouteImport } from './routes/listings/index'
 import { Route as ListingsCreateRouteImport } from './routes/listings/create'
 import { Route as ListingsListingIdRouteImport } from './routes/listings/$listingId'
@@ -29,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 const MyListingsIndexRoute = MyListingsIndexRouteImport.update({
   id: '/my-listings/',
   path: '/my-listings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesIndexRoute = MessagesIndexRouteImport.update({
+  id: '/messages/',
+  path: '/messages/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListingsIndexRoute = ListingsIndexRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/my-listings/': typeof MyListingsIndexRoute
+  '/messages/': typeof MessagesIndexRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
   '/listings/create': typeof ListingsCreateRoute
   '/listings/': typeof ListingsIndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/my-listings': typeof MyListingsIndexRoute
+  '/messages': typeof MessagesIndexRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
   '/listings/create': typeof ListingsCreateRoute
   '/listings': typeof ListingsIndexRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/my-listings/': typeof MyListingsIndexRoute
+  '/messages/': typeof MessagesIndexRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
   '/listings/create': typeof ListingsCreateRoute
   '/listings/': typeof ListingsIndexRoute
@@ -78,16 +87,18 @@ export interface FileRouteTypes {
   | '/'
   | '/login'
   | '/my-listings/'
+  | '/messages/'
   | '/listings/$listingId'
   | '/listings/create'
   | '/listings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/my-listings' | '/listings/$listingId' | '/listings/create' | '/listings'
+  to: '/' | '/login' | '/my-listings' | '/messages' | '/listings/$listingId' | '/listings/create' | '/listings'
   id:
   | '__root__'
   | '/'
   | '/login'
   | '/my-listings/'
+  | '/messages/'
   | '/listings/$listingId'
   | '/listings/create'
   | '/listings/'
@@ -97,6 +108,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
   MyListingsIndexRoute: typeof MyListingsIndexRoute
+  MessagesIndexRoute: typeof MessagesIndexRoute
   ListingsListingIdRoute: typeof ListingsListingIdRoute
   ListingsCreateRoute: typeof ListingsCreateRoute
   ListingsIndexRoute: typeof ListingsIndexRoute
@@ -123,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/my-listings'
       fullPath: '/my-listings/'
       preLoaderRoute: typeof MyListingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages/': {
+      id: '/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof MessagesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/listings/': {
@@ -153,6 +172,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
   MyListingsIndexRoute: MyListingsIndexRoute,
+  MessagesIndexRoute: MessagesIndexRoute,
   ListingsListingIdRoute: ListingsListingIdRoute,
   ListingsCreateRoute: ListingsCreateRoute,
   ListingsIndexRoute: ListingsIndexRoute,

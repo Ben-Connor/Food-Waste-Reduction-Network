@@ -132,6 +132,7 @@ const ListingPage = () => {
                         onReserve={() => reserveMutation.mutate(listing.id)}
                         onUnreserve={() => unreserveMutation.mutate(listing.id)}
                         onCollect={() => collectMutation.mutate(listing.id)}
+                        onMessage={() => navigate({ to: "/messages/", search: { partnerId: listing.listerId } })}
                     />
                 )}
 

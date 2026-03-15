@@ -3,6 +3,7 @@ import { ForwardRefExoticComponent, RefAttributes } from "react"
 import { z } from "zod"
 import { UserSchema, UserResponseSchema, UserRequestSchema } from "./schemas/api/user"
 import { ListingResponseSchema, ListingSchema, ListingsResponseSchema } from "./schemas/api/listing"
+import { MessageSchema, ConversationSummarySchema } from "./schemas/api/message"
 
 export interface SidebarGroupEntry {
     title: string
@@ -55,3 +56,6 @@ export type BackendListingsResponse = z.output<typeof ListingsResponseSchema>
 export type BackendUser = z.infer<typeof UserSchema>
 export type BackendUserResponse = z.output<typeof UserResponseSchema>
 export type BackendUserRequest = z.input<typeof UserRequestSchema>
+
+export type BackendMessage = z.infer<typeof MessageSchema>
+export type BackendConversationSummary = z.infer<typeof ConversationSummarySchema>
