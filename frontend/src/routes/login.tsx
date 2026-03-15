@@ -6,10 +6,15 @@ import { WorkerButton } from "@/components/custom-ui/worker-button"
 
 export const Route = createFileRoute(RouteUrl.LOGIN)({
     component: LoginPage,
+	validateSearch: (search: Record<string, unknown>) => ({
+    error: typeof search.error === "string" ? search.error : undefined,
+  }),
 })
 
 function LoginPage() {
     const [loadingState, setLoadingProvider] = useState<AuthProvider | null>(null)
+	const search = Route.useSearch()
+	const universityEmailRequired = search.error === "UNIVERSITY_EMAIL_REQUIRED"
 
     function redirectToProvider(provider: AuthProvider) {
         setLoadingProvider(provider)
@@ -25,6 +30,13 @@ function LoginPage() {
 					Select a provider to log in to your account
 				</p>
 			</div>
+
+			{universityEmailRequired && (
+				<p className="text-sm text-destructive text-center">
+					University Email Required
+				</p>
+			)}
+
 			<div className="w-full flex flex-col gap-4 items-center">
 				<WorkerButton
 					onClick={() => redirectToProvider(AuthProvider.GITHUB)}
