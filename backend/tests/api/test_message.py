@@ -8,7 +8,7 @@ from src.api.routers.message.schemas import (
     MarkReadResponseSchema,
 )
 from src.database import BegunSession
-from src.database.tables import UserTable, MessageTable
+from src.database.tables import UserTable
 
 from ..lib.consts import MESSAGE_001, USER_002
 from ..lib.queries import insert_user, insert_message, insert_block
@@ -56,9 +56,7 @@ def test_send_message_to_blocked_user(
     assert response.status_code == status.HTTP_403_FORBIDDEN
 
 
-def test_get_conversations(
-    client: TestClient, session: BegunSession, user: UserTable
-) -> None:
+def test_get_conversations(client: TestClient, session: BegunSession, user: UserTable) -> None:
     other_user = insert_user(session, USER_002)
     insert_message(session, MESSAGE_001, sender_id=user.id, receiver_id=other_user.id)
 
@@ -70,11 +68,9 @@ def test_get_conversations(
     assert data.conversations[0].partner_username == other_user.username
 
 
-def test_get_conversation(
-    client: TestClient, session: BegunSession, user: UserTable
-) -> None:
+def test_get_conversation(client: TestClient, session: BegunSession, user: UserTable) -> None:
     other_user = insert_user(session, USER_002)
-    msg = insert_message(session, MESSAGE_001, sender_id=user.id, receiver_id=other_user.id)
+    insert_message(session, MESSAGE_001, sender_id=user.id, receiver_id=other_user.id)
 
     response = client.get(f"api/v1/messages/{other_user.id}")
     assert response.status_code == status.HTTP_200_OK
@@ -88,9 +84,7 @@ def test_get_conversation_not_found(client: TestClient) -> None:
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
-def test_mark_messages_read(
-    client: TestClient, session: BegunSession, user: UserTable
-) -> None:
+def test_mark_messages_read(client: TestClient, session: BegunSession, user: UserTable) -> None:
     other_user = insert_user(session, USER_002)
     msg = insert_message(session, MESSAGE_001, sender_id=other_user.id, receiver_id=user.id)
 

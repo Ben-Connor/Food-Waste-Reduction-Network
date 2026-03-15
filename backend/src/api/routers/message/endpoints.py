@@ -50,9 +50,7 @@ def send_message(
         )
     )
     if block_exists is not None:
-        raise HTTPException(
-            status.HTTP_403_FORBIDDEN, detail="Cannot send a message to this user."
-        )
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Cannot send a message to this user.")
 
     new_message = MessageTable(
         sender_id=user.id,
@@ -92,7 +90,7 @@ def get_conversations(
 
     latest_messages = session.scalars(
         select(MessageTable)
-        .join(latest_msg_subquery, MessageTable.id == latest_msg_subquery.c.max_id)
+        .join(latest_msg_subquery, col(MessageTable.id) == latest_msg_subquery.c.max_id)
         .order_by(col(MessageTable.created_at).desc())
     ).all()
 
@@ -103,13 +101,16 @@ def get_conversations(
         if partner is None:
             continue
 
-        unread_count = session.scalar(
-            select(func.count(col(MessageTable.id))).where(
-                MessageTable.sender_id == partner_user_id,
-                MessageTable.receiver_id == user.id,
-                MessageTable.is_read == False,  # noqa: E712
+        unread_count = (
+            session.scalar(
+                select(func.count(col(MessageTable.id))).where(
+                    MessageTable.sender_id == partner_user_id,
+                    MessageTable.receiver_id == user.id,
+                    col(MessageTable.is_read).is_(False),
+                )
             )
-        ) or 0
+            or 0
+        )
 
         conversations.append(
             ConversationSummarySchema(
@@ -164,12 +165,12 @@ def mark_messages_read(
         .values(is_read=True)
         .where(
             col(MessageTable.id).in_(mark_data.message_ids),
-            MessageTable.receiver_id == user.id,
-            MessageTable.is_read == False,  # noqa: E712
+            col(MessageTable.receiver_id) == user.id,
+            col(MessageTable.is_read).is_(False),
         )
     )
     result = session.execute(stmt)
-    return MarkReadResponseSchema(updated_count=result.rowcount)
+    return MarkReadResponseSchema(updated_count=result.rowcount)  # type: ignore[attr-defined]
 
 
 router.include_router(_router, tags=[RouterTag.MESSAGING])

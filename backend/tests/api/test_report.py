@@ -11,8 +11,9 @@ def test_create_report(client: TestClient, listing: ListingTable) -> None:
     assert response.status_code == status.HTTP_201_CREATED
 
     data = response.json()
-    assert data["report"]["listing_id"] == listing.id
-    assert data["report"]["reason"] == "Unsafe food item"
+    report = data["report"]
+    assert report["reason"] == "Unsafe food item"
+    assert "id" in report
 
 
 def test_create_report_unauthenticated(

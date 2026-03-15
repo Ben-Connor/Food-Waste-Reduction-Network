@@ -29,7 +29,7 @@ def create_report(
     try:
         new_report = session.scalar(stmt)
     except IntegrityError as exc:
-        if hasattr(exc.orig, "pgcode") and exc.orig.pgcode == "23503":
+        if exc.orig is not None and hasattr(exc.orig, "pgcode") and exc.orig.pgcode == "23503":
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
                 detail="Cannot report a non-existent listing.",

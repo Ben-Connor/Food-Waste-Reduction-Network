@@ -49,7 +49,7 @@ async def websocket_messages(websocket: WebSocket) -> None:
     try:
         import asyncpg
 
-        conn = await asyncpg.connect(
+        conn = await asyncpg.connect(  # type: ignore[no-untyped-call]
             CONFIGURATION.DATABASE_URL.replace("postgresql://", "postgresql://", 1)
             if not CONFIGURATION.DATABASE_URL.startswith("postgresql://")
             else CONFIGURATION.DATABASE_URL
