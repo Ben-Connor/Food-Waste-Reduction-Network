@@ -9,7 +9,7 @@ from ...database import get_session
 from ...database.tables import UserTable
 from .lib.schemas import OAuthUserSchema
 
-from ...configuration.configuration import CONFIGURATION  # noqa: F401 — used by commented-out email enforcement
+ALLOWED_UNIVERSITY_EMAIL_DOMAINS: list[str] = ["*.ac.uk"]
 
 
 def email_allowed(email: str, allowed_domains: list[str]) -> bool:
@@ -64,7 +64,7 @@ class OAuthUser[T: OAuthUserSchema](ABC):
     def link(self) -> UserTable:
         if not self.email:
             raise ValueError("Cannot authorize without linked email.")
-        # if not email_allowed(self.email, CONFIGURATION.ALLOWED_UNIVERSITY_EMAIL_DOMAINS):
+        # if not email_allowed(self.email, ALLOWED_UNIVERSITY_EMAIL_DOMAINS):
         #     raise ValueError("UNIVERSITY_EMAIL_REQUIRED")
         with get_session() as session:
             user_table = session.scalar(select(UserTable).where(UserTable.email == self.email))
