@@ -1,6 +1,6 @@
 from datetime import timedelta, datetime, timezone
 
-from src.lib.models import UserModel, AuthenticationSessionModel, ListingModel
+from src.lib.models import UserModel, AuthenticationSessionModel, ListingModel, MessageModel
 from src.lib.models.lib.consts import ListingCategory, ListingStatus, Allergen
 from src.lib import now
 
@@ -37,4 +37,8 @@ LISTING_001 = ListingModel(
     dietary_info="Vegetarian",
     image_url="http://test.com/image.jpg",
     safety_questionnaire_completed=True,
+)
+
+MESSAGE_001 = MessageModel(
+    content="Hello, is this listing still available?",
 )

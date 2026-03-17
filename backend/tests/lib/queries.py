@@ -3,8 +3,14 @@ from datetime import timezone, datetime, timedelta
 from sqlmodel import insert
 
 from src.database import BegunSession
-from src.database.tables import UserTable, AuthenticationSessionTable, ListingTable, UserBlockTable
-from src.lib.models import UserModel, AuthenticationSessionModel, ListingModel
+from src.database.tables import (
+    UserTable,
+    AuthenticationSessionTable,
+    ListingTable,
+    UserBlockTable,
+    MessageTable,
+)
+from src.lib.models import UserModel, AuthenticationSessionModel, ListingModel, MessageModel
 
 
 def insert_user(session: BegunSession, user_model: UserModel) -> UserTable:
@@ -79,3 +85,25 @@ def insert_listing(
     if listing is None:
         raise RuntimeError(f"Error inserting {listing_model=}.")
     return listing
+
+
+def insert_message(
+    session: BegunSession,
+    message_model: MessageModel,
+    *,
+    sender_id: int,
+    receiver_id: int,
+) -> MessageTable:
+    message = session.scalar(
+        insert(MessageTable)
+        .values(
+            content=message_model.content,
+            is_read=message_model.is_read,
+            sender_id=sender_id,
+            receiver_id=receiver_id,
+        )
+        .returning(MessageTable)
+    )
+    if message is None:
+        raise RuntimeError(f"Error inserting {message_model=}.")
+    return message

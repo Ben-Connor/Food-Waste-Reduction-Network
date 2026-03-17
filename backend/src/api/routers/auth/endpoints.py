@@ -71,7 +71,12 @@ async def get_oauth_callback(
         )
     try:
         user_table = oauth_user.link()
-    except ValueError:
+    except ValueError as e:
+        if str(e) == "UNIVERSITY_EMAIL_REQUIRED":
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "UNIVERSITY_EMAIL_REQUIRED",
+            )
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
             "User is invalid.",

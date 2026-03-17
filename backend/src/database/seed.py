@@ -6,6 +6,7 @@ from .database import get_session
 from ..configuration import LOGGER, CONFIGURATION
 from .tables import UserTable, ListingTable
 from ..lib.models.lib.consts import ListingCategory, ListingStatus, Allergen
+from ..lib import now
 
 
 def seed_database() -> None:
@@ -23,7 +24,7 @@ def seed_database() -> None:
         user_table = UserTable(
             username="DemoUser",
             email="demo@example.com",
-            email_verified=datetime.now(timezone.utc),
+            email_verified=now(),
             image=None,
             is_active=True,
             reputation_score=5.0,

@@ -10,6 +10,8 @@ from .user import (
     UserBlock as UserBlockTable,
 )
 from .listing import Listing as ListingTable
+from .message import Message as MessageTable
+from .reports import Reports as ReportsTable
 
 
 __all__ = [
@@ -18,6 +20,8 @@ __all__ = [
     "AuthenticationSessionTable",
     "RatingTable",
     "ListingTable",
+    "MessageTable",
+    "ReportsTable",
     "DATABASE_METADATA",
     "create_tables",
     "drop_tables",

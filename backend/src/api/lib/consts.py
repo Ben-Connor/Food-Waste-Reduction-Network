@@ -9,6 +9,8 @@ class RouterTag(StrEnum):
     META = "meta"
     USER = "users"
     LISTING = "listings"
+    MESSAGING = "messaging"
+    REPORT = "report"
 
 
 API_APP_ENTRYPOINT = "src.api:app"

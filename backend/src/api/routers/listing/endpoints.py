@@ -20,7 +20,7 @@ from ....database.tables import ListingTable
 from ....database.tables.user import UserBlock as UserBlockTable
 from ....database.statements import id_in_selection
 from ...lib.consts import RouterTag
-from ....lib.models.lib.consts import ListingStatus
+from ....lib.models.lib.consts import ListingStatus, ListingCategory
 
 
 router = APIRouter(prefix="/listings")
@@ -95,6 +95,13 @@ def create_listing(
     session: SessionDep,
     user: UserDep,
 ) -> PostListingResponseSchema:
+    if listing_data.category in [ListingCategory.PREPARED, ListingCategory.MEAT]:
+        if not listing_data.safety_questionnaire_completed:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Safety questionnaire must be completed for high-risk food categories.",
+            )
+
     values = listing_data.model_dump()
     stmt = insert(ListingTable).values(**values, lister_id=user.id).returning(ListingTable)
     new_listing = session.scalar(stmt)

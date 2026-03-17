@@ -15,6 +15,11 @@ export const ListingCreateForm = ({ isSubmitting, onCancel, onSubmit }: ListingC
         resolver: zodResolver(ListingFormSchema),
         defaultValues: {
             expiryDate: new Date(),
+            allergenNotes: null,
+            dietaryInfo: "",
+            imageUrl: "",
+            allergens: [],
+            safetyQuestionnaireCompleted: false,
         },
     })
 

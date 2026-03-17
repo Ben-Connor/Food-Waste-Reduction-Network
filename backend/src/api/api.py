@@ -11,6 +11,9 @@ from .routers import (
     meta_router,
     user_router,
     listing_router,
+    message_router,
+    message_ws_router,
+    report_router,
 )
 from .lib.consts import API_ORIGINS, API_PREFIX, ALL
 from ..configuration import CONFIGURATION
@@ -44,3 +47,6 @@ app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(meta_router, prefix=API_PREFIX)
 app.include_router(user_router, prefix=API_PREFIX)
 app.include_router(listing_router, prefix=API_PREFIX)
+app.include_router(message_router, prefix=API_PREFIX)
+app.include_router(message_ws_router)
+app.include_router(report_router, prefix=API_PREFIX)

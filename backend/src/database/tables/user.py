@@ -7,6 +7,8 @@ from ...lib.models import RatingModel, UserModel
 if TYPE_CHECKING:
     from .auth import OAuthAccount, AuthenticationSession
     from .listing import Listing
+    from .message import Message
+    from .reports import Reports
 
 
 class UserBlock(TableModel, table=True):
@@ -58,6 +60,25 @@ class User(UserModel, EntityTableModel, table=True):
         sa_relationship_kwargs={
             "foreign_keys": "Listing.reserved_by",
         },
+    )
+    messages_sent: list["Message"] = Relationship(
+        back_populates="sender",
+        cascade_delete=True,
+        sa_relationship_kwargs={
+            "foreign_keys": "Message.sender_id",
+        },
+    )
+    messages_received: list["Message"] = Relationship(
+        back_populates="receiver",
+        cascade_delete=True,
+        sa_relationship_kwargs={
+            "foreign_keys": "Message.receiver_id",
+        },
+    )
+    reports: list["Reports"] = Relationship(
+        back_populates="reporter",
+        cascade_delete=True,
+        sa_relationship_kwargs={"foreign_keys": "Reports.reporter_id"},
     )
 
 

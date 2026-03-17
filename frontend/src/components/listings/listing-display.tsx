@@ -3,8 +3,9 @@ import { ALLERGEN_LABELS, CATEGORY_LABELS, STATUS_LABELS, STATUS_VARIANTS } from
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { MapPin, Calendar, Info, AlertTriangle, Package, MessageSquare, Check } from "lucide-react"
+import { MapPin, Calendar, Info, AlertTriangle, Package, MessageSquare, Check, Flag } from "lucide-react"
 import { blockUser } from "@/lib/mutations/user"
+import { reportListing } from "@/lib/mutations/listings"
 import { toast } from "sonner"
 
 interface ListingDisplayProps {
@@ -20,6 +21,7 @@ interface ListingDisplayProps {
     onReserve: () => void
     onUnreserve: () => void
     onCollect: () => void
+    onMessage: () => void
 }
 
 export const ListingDisplay = ({
@@ -34,7 +36,8 @@ export const ListingDisplay = ({
     onDelete,
     onReserve,
     onUnreserve,
-    onCollect
+    onCollect,
+    onMessage
 }: ListingDisplayProps) => {
     const isAvailable = listing.status === ListingStatus.AVAILABLE
     const isReserved = listing.status === ListingStatus.RESERVED
@@ -201,27 +204,53 @@ export const ListingDisplay = ({
                                 variant="secondary"
                                 size="lg"
                                 className="w-full text-base h-12 transition-all active:scale-95"
+                                onClick={onMessage}
                             >
                                 <MessageSquare className="mr-2 h-4 w-4" />
                                 Message Poster
                             </Button>
 
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-muted-foreground hover:text-destructive"
-                                onClick={async () => {
-                                    try {
-                                        await blockUser(listing.listerId)
-                                        toast.success("User blocked. Their listings will no longer appear in your feed.")
-                                    } catch {
-                                        toast.error("Failed to block user.")
-                                    }
-                                }}
-                            >
-                                <AlertTriangle className="mr-2 h-4 w-4" />
-                                Block User
-                            </Button>
+                            <div className="flex flex-col gap-2">
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-muted-foreground hover:text-destructive"
+                                    onClick={async () => {
+                                        try {
+                                            await blockUser(listing.listerId)
+                                            toast.success("User blocked. Their listings will no longer appear in your feed.")
+                                        } catch {
+                                            toast.error("Failed to block user.")
+                                        }
+                                    }}
+                                >
+                                    <AlertTriangle className="mr-2 h-4 w-4" />
+                                    Block User
+                                </Button>
+
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-muted-foreground hover:text-destructive"
+                                    onClick={async () => {
+                                        const reason = prompt("Please enter a reason for reporting this listing:")
+                                        if (!reason) {
+                                            toast.error("Report cancelled. Reason is required.")
+                                            return
+                                        }
+
+                                        try {
+                                            await reportListing(listing.id, reason)
+                                            toast.success("Listing reported. Our moderators will review it shortly.")
+                                        } catch {
+                                            toast.error("Failed to report listing.")
+                                        }
+                                    }}
+                                >
+                                    <Flag className="mr-2 h-4 w-4" />
+                                    Report Listing
+                                </Button>
+                            </div>
                         </div>
                     )}
                 </div>
