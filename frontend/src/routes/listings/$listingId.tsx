@@ -4,6 +4,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { RouteUrl, QueryKey } from "@/lib/consts"
 import { getListingById } from "@/lib/queries/listing"
 import { reserveListing, unreserveListing, updateListing, deleteListing, collectListing } from "@/lib/mutations/listings"
+import { rateUser } from "@/lib/mutations/user"
+import { BackendUser } from "@/lib/types"
+import api from "@/lib/api"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -13,6 +16,7 @@ import { ListingDisplay } from "@/components/listings/listing-display"
 import { ListingEditForm } from "@/components/listings/listing-edit-form"
 import { useShallow } from "zustand/react/shallow"
 import { useUserStore } from "@/lib/stores/user"
+import { toast } from "sonner"
 
 export const Route = createFileRoute('/listings/$listingId')({
     component: () => <ListingPage />,
@@ -30,6 +34,15 @@ const ListingPage = () => {
         queryFn: () => getListingById(listingId),
     })
 
+    const { data: listerProfile } = useQuery({
+        queryKey: [QueryKey.USER, listing?.listerId],
+        queryFn: async () => {
+            const response = await api.get(`users/${listing!.listerId}`).json<{ user: BackendUser }>()
+            return response.user
+        },
+        enabled: !!listing?.listerId,
+    })
+
     const isOwner = listing ? listing.listerId === user?.id : false
     const isReserver = listing ? listing.reservedBy === user?.id : false
 
@@ -37,6 +50,7 @@ const ListingPage = () => {
         mutationFn: reserveListing,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
+            toast.success("Item reserved successfully.")
             navigate({ to: RouteUrl.LISTINGS.toString() })
         }
     })
@@ -45,6 +59,7 @@ const ListingPage = () => {
         mutationFn: unreserveListing,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
+            toast.success("Reservation cancelled.")
         }
     })
 
@@ -52,6 +67,7 @@ const ListingPage = () => {
         mutationFn: collectListing,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
+            toast.success("Item marked as collected.")
         }
     })
 
@@ -59,6 +75,7 @@ const ListingPage = () => {
         mutationFn: updateListing,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
+            toast.success("Listing updated successfully.")
             setIsEditing(false)
         }
     })
@@ -67,8 +84,21 @@ const ListingPage = () => {
         mutationFn: deleteListing,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
+            toast.success("Listing deleted.")
             navigate({ to: RouteUrl.LISTINGS.toString() })
         }
+    })
+
+    const ratingMutation = useMutation({
+        mutationFn: ({ targetUserId, rating }: { targetUserId: number; rating: number }) =>
+            rateUser(targetUserId, rating),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [QueryKey.USER, listing?.listerId] })
+            toast.success("Rating submitted successfully.")
+        },
+        onError: () => {
+            toast.error("Failed to submit rating.")
+        },
     })
 
     if (isLoading) {
@@ -127,12 +157,17 @@ const ListingPage = () => {
                         isUnreserving={unreserveMutation.isPending}
                         isDeleting={deleteMutation.isPending}
                         isCollecting={collectMutation.isPending}
+                        isRating={ratingMutation.isPending}
+                        listerProfile={listerProfile}
                         onEdit={() => setIsEditing(true)}
                         onDelete={() => deleteMutation.mutate(listing.id)}
                         onReserve={() => reserveMutation.mutate(listing.id)}
                         onUnreserve={() => unreserveMutation.mutate(listing.id)}
                         onCollect={() => collectMutation.mutate(listing.id)}
-                        onMessage={() => navigate({ to: "/messages/", search: { partnerId: listing.listerId } })}
+                        onMessage={() => {
+                            window.location.href = `/messages?partnerId=${listing.listerId}`
+                        }}
+                        onRate={(targetUserId, rating) => ratingMutation.mutate({ targetUserId, rating })}
                     />
                 )}
 

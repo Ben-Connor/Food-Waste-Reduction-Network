@@ -9,6 +9,8 @@ export interface SidebarGroupEntry {
     title: string
     url: string
     icon: ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>
+    requiresAuth?: boolean
+    adminOnly?: boolean
 }
 
 export interface Sidebar {
@@ -47,6 +49,20 @@ export enum Allergen {
     SESAME = "sesame",
     SOYBEANS = "soybeans",
     SULPHITES = "sulphites",
+    UNKNOWN = "unknown",
+}
+
+export enum DietaryCategory {
+    ORGANIC = "organic",
+    VEGAN = "vegan",
+    HALAL = "halal",
+    VEGETARIAN = "vegetarian",
+    PESCATARIAN = "pescatarian",
+    KOSHER = "kosher",
+    GLUTEN_FREE = "gluten_free",
+    DAIRY_FREE = "dairy_free",
+    NUT_FREE = "nut_free",
+    NONE = "none",
 }
 
 export type BackendListing = z.infer<typeof ListingSchema>

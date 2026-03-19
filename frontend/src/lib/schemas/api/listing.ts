@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { ListingStatus, ListingCategory, Allergen } from "../../types"
+import { ListingStatus, ListingCategory, Allergen, DietaryCategory } from "../../types"
 
 export const ListingSchema = z.object({
     id: z.number(),
@@ -9,13 +9,17 @@ export const ListingSchema = z.object({
     description: z.string(),
     category: z.nativeEnum(ListingCategory),
     quantityDescription: z.string(),
-    approximateLocation: z.string(),
+    postcode: z.string(),
+    latitude: z.number().nullable(),
+    longitude: z.number().nullable(),
+    isHidden: z.boolean(),
+    reportCount: z.number(),
     pickupInstructions: z.string(),
     expiryDate: z.coerce.date(),
     status: z.nativeEnum(ListingStatus),
     allergens: z.array(z.nativeEnum(Allergen)),
     allergenNotes: z.string().nullable(),
-    dietaryInfo: z.string(),
+    dietaryCategories: z.array(z.nativeEnum(DietaryCategory)),
     imageUrl: z.string().url().nullable(),
     safetyQuestionnaireCompleted: z.boolean(),
     reservedBy: z.number().nullable(),

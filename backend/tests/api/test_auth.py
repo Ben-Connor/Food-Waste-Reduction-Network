@@ -14,7 +14,9 @@ from src.auth import OAUTH_PROVIDER_LOOKUP, OAuthProvider
 
 
 def test_logout(
-    client: TestClient, session: BegunSession, authentication_session: AuthenticationSessionTable
+    client: TestClient,
+    session: BegunSession,
+    authentication_session: AuthenticationSessionTable,
 ) -> None:
     response = client.get("api/v1/auth/logout", follow_redirects=False)
 

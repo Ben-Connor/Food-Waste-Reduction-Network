@@ -1,6 +1,7 @@
+import { useState, useEffect } from "react"
 import { UseFormReturn } from "react-hook-form"
-import { ListingCategory, Allergen } from "@/lib/types"
-import { ALLERGEN_LABELS, CATEGORY_LABELS } from "@/lib/tables/listings"
+import { ListingCategory, Allergen, DietaryCategory } from "@/lib/types"
+import { ALLERGEN_LABELS, CATEGORY_LABELS, DIETARY_CATEGORY_LABELS } from "@/lib/tables/listings"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,6 +10,13 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form"
 import { ListingFormValues } from "@/lib/schemas/forms/listing"
+
+const SAFETY_QUESTIONS = [
+    { id: "stored", label: "This food has been stored at the correct temperature." },
+    { id: "clean", label: "This food was prepared in a clean environment." },
+    { id: "expiry", label: "This food is within its use-by date." },
+    { id: "allergens", label: "I have accurately declared all allergens present in this food." },
+] as const;
 
 interface SharedListingFormProps {
     form: UseFormReturn<ListingFormValues>
@@ -20,6 +28,19 @@ interface SharedListingFormProps {
 }
 
 export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, submitLabel, cancelLabel }: SharedListingFormProps) => {
+    const [safetyChecks, setSafetyChecks] = useState<Record<string, boolean>>({
+        stored: false,
+        clean: false,
+        expiry: false,
+        allergens: false,
+    })
+
+    const allSafetyChecked = Object.values(safetyChecks).every(Boolean)
+
+    useEffect(() => {
+        form.setValue("safetyQuestionnaireCompleted", allSafetyChecked)
+    }, [allSafetyChecked, form])
+
     return (
         <div className="flex w-full flex-col rounded-xl border bg-card p-6 shadow-sm">
             <Form {...form}>
@@ -59,6 +80,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                             <FormItem>
                                 <FormLabel>Description</FormLabel>
                                 <FormControl><Textarea {...field} value={field.value} className="h-24" /></FormControl>
+                                <FormDescription>Describe your listing in more detail.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )} />
@@ -97,10 +119,11 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
 
                         <div className="flex flex-col md:flex-row gap-4 w-full">
                             <div className="flex-1">
-                                <FormField control={form.control} name="approximateLocation" render={({ field }) => (
+                                <FormField control={form.control} name="postcode" render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Approximate Location</FormLabel>
+                                        <FormLabel>Postcode</FormLabel>
                                         <FormControl><Input {...field} value={field.value} /></FormControl>
+                                        <FormDescription>Enter your postcode (shown publicly).</FormDescription>
                                         <FormMessage />
                                     </FormItem>
                                 )} />
@@ -118,44 +141,13 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
 
                         <FormField control={form.control} name="pickupInstructions" render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Pickup Instructions</FormLabel>
+                                <FormLabel>Pickup Details (Private)</FormLabel>
                                 <FormControl><Textarea {...field} value={field.value} /></FormControl>
+                                <FormDescription>Address, building name, or collection instructions. Only revealed to the buyer after they reserve.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )} />
                     </div>
-
-                    {/* Safety Questionnaire (Conditional for High Risk) */}
-                    {(form.watch("category") === "prepared" || form.watch("category") === "meat") && (
-                        <div className="flex flex-col gap-6 bg-red-50 dark:bg-red-950/20 p-4 rounded-lg border border-red-200 dark:border-red-900/50">
-                            <h2 className="text-lg font-semibold text-red-800 dark:text-red-400 border-b border-red-200 dark:border-red-900/50 pb-2">
-                                Safety Questionnaire (Required for High-Risk Foods)
-                            </h2>
-                            <p className="text-sm text-red-700 dark:text-red-300 mb-2">
-                                Because you are listing a high-risk food item (Prepared or Meat), we need you to confirm that proper food safety guidelines have been followed.
-                            </p>
-                            <FormField control={form.control} name="safetyQuestionnaireCompleted" render={({ field }) => (
-                                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-red-200 dark:border-red-900/50 p-4 shadow-sm">
-                                    <FormControl>
-                                        <Checkbox
-                                            checked={field.value}
-                                            onCheckedChange={field.onChange}
-                                            className="border-red-500 data-[state=checked]:bg-red-600 data-[state=checked]:text-white mt-1"
-                                        />
-                                    </FormControl>
-                                    <div className="space-y-1 leading-none">
-                                        <FormLabel className="font-medium text-red-900 dark:text-red-300">
-                                            I confirm I have followed necessary food safety guidelines.
-                                        </FormLabel>
-                                        <FormDescription className="text-red-700/80 dark:text-red-400/80">
-                                            This includes proper storage temperatures, hygiene, and safe preparation methods. By checking this, you accept liability for the safety of this food.
-                                        </FormDescription>
-                                        <FormMessage />
-                                    </div>
-                                </FormItem>
-                            )} />
-                        </div>
-                    )}
 
                     {/* Dietary Information */}
                     <div className="flex flex-col gap-6 bg-muted/30 p-4 rounded-lg border border-border/50">
@@ -166,10 +158,10 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                     <FormItem className="flex flex-col gap-3">
                                         <div className="flex flex-col gap-1">
                                             <FormLabel className="text-base text-amber-600 dark:text-amber-500 font-semibold">
-                                                Allergens (Required)
+                                                Allergens
                                             </FormLabel>
                                             <FormDescription className="text-amber-700/80 dark:text-amber-400/80">
-                                                Under Natasha's Law, you must declare allergens. Select all that apply. If you are unsure, you MUST select 'Unknown'.
+                                                Under Natasha's Law, you must declare allergens. Select all that apply, select 'Unknown' if unsure, or 'None' if allergen-free.
                                             </FormDescription>
                                         </div>
                                         <div className="grid grid-cols-2 gap-3">
@@ -195,6 +187,23 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                                     )}
                                                 />
                                             ))}
+                                            <FormField
+                                                control={form.control}
+                                                name="allergens"
+                                                render={({ field }) => (
+                                                    <FormItem className="flex flex-row items-start gap-3 space-y-0">
+                                                        <FormControl>
+                                                            <Checkbox
+                                                                checked={field.value?.length === 0}
+                                                                onCheckedChange={(checked) => {
+                                                                    if (checked) field.onChange([])
+                                                                }}
+                                                            />
+                                                        </FormControl>
+                                                        <FormLabel className="font-normal text-sm cursor-pointer m-0">None</FormLabel>
+                                                    </FormItem>
+                                                )}
+                                            />
                                         </div>
                                         <FormMessage />
                                     </FormItem>
@@ -202,10 +211,47 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                             </div>
 
                             <div className="flex flex-col flex-1 gap-4">
-                                <FormField control={form.control} name="dietaryInfo" render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Dietary Info</FormLabel>
-                                        <FormControl><Input {...field} value={field.value} placeholder="e.g. Vegan, Halal" /></FormControl>
+                                <FormField control={form.control} name="dietaryCategories" render={() => (
+                                    <FormItem className="flex flex-col gap-3">
+                                        <div className="flex flex-col gap-1">
+                                            <FormLabel className="text-base font-semibold">
+                                                Dietary Categories
+                                            </FormLabel>
+                                            <FormDescription>
+                                                Select all that apply. If none apply, select 'None'.
+                                            </FormDescription>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            {Object.entries(DIETARY_CATEGORY_LABELS).map(([value, label]) => (
+                                                <FormField
+                                                    key={value}
+                                                    control={form.control}
+                                                    name="dietaryCategories"
+                                                    render={({ field }) => (
+                                                        <FormItem className="flex flex-row items-start gap-3 space-y-0">
+                                                            <FormControl>
+                                                                <Checkbox
+                                                                    checked={field.value?.includes(value as DietaryCategory)}
+                                                                    onCheckedChange={(checked) => {
+                                                                        if (!checked) {
+                                                                            return field.onChange(field.value?.filter((val) => val !== value))
+                                                                        }
+                                                                        if (value === DietaryCategory.NONE) {
+                                                                            return field.onChange([DietaryCategory.NONE])
+                                                                        }
+                                                                        return field.onChange([
+                                                                            ...(field.value?.filter((val) => val !== DietaryCategory.NONE) ?? []),
+                                                                            value,
+                                                                        ])
+                                                                    }}
+                                                                />
+                                                            </FormControl>
+                                                            <FormLabel className="font-normal text-sm cursor-pointer m-0">{label}</FormLabel>
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                            ))}
+                                        </div>
                                         <FormMessage />
                                     </FormItem>
                                 )} />
@@ -214,7 +260,7 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                                     <FormItem>
                                         <FormLabel>Allergen Notes</FormLabel>
                                         <FormControl>
-                                            <Textarea {...field} value={field.value} placeholder="Cross-contamination risks?" className="h-24" />
+                                            <Textarea {...field} value={field.value ?? ""} placeholder="Cross-contamination risks?" className="h-24" />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -222,6 +268,68 @@ export const SharedListingForm = ({ form, isSubmitting, onCancel, onSubmit, subm
                             </div>
                         </div>
                     </div>
+
+                    {/* Safety Questionnaire (Conditional for High Risk) */}
+                    {(form.watch("category") === "prepared" || form.watch("category") === "meat") && (
+                        <div className={`flex flex-col gap-6 p-4 rounded-lg border ${
+                            allSafetyChecked
+                                ? "bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-900/50"
+                                : "bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900/50"
+                        }`}>
+                            <h2 className={`text-lg font-semibold border-b pb-2 ${
+                                allSafetyChecked
+                                    ? "text-green-800 dark:text-green-400 border-green-200 dark:border-green-900/50"
+                                    : "text-red-800 dark:text-red-400 border-red-200 dark:border-red-900/50"
+                            }`}>
+                                Safety Questionnaire (Required for High-Risk Foods)
+                            </h2>
+                            <p className={`text-sm mb-2 ${
+                                allSafetyChecked
+                                    ? "text-green-700 dark:text-green-300"
+                                    : "text-red-700 dark:text-red-300"
+                            }`}>
+                                Because you are listing a high-risk food item (Prepared or Meat), we need you to confirm that proper food safety guidelines have been followed.
+                            </p>
+                            <div className="flex flex-col gap-3">
+                                {SAFETY_QUESTIONS.map((question) => (
+                                    <div
+                                        key={question.id}
+                                        className={`flex flex-row items-start gap-3 rounded-md border p-4 shadow-sm ${
+                                            allSafetyChecked
+                                                ? "border-green-200 dark:border-green-900/50"
+                                                : "border-red-200 dark:border-red-900/50"
+                                        }`}
+                                    >
+                                        <Checkbox
+                                            id={`safety-${question.id}`}
+                                            checked={safetyChecks[question.id]}
+                                            onCheckedChange={(checked) =>
+                                                setSafetyChecks((prev) => ({
+                                                    ...prev,
+                                                    [question.id]: checked === true,
+                                                }))
+                                            }
+                                            className={
+                                                allSafetyChecked
+                                                    ? "border-green-500 data-[state=checked]:bg-green-600 data-[state=checked]:text-white mt-0.5"
+                                                    : "border-red-500 data-[state=checked]:bg-red-600 data-[state=checked]:text-white mt-0.5"
+                                            }
+                                        />
+                                        <label
+                                            htmlFor={`safety-${question.id}`}
+                                            className={`text-sm font-medium leading-snug cursor-pointer ${
+                                                allSafetyChecked
+                                                    ? "text-green-900 dark:text-green-300"
+                                                    : "text-red-900 dark:text-red-300"
+                                            }`}
+                                        >
+                                            {question.label}
+                                        </label>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
                     <div className="flex flex-col-reverse md:flex-row justify-end items-center pt-4 border-t gap-4 w-full">
                         <Button type="button" variant="ghost" onClick={onCancel} className="w-full md:w-auto h-12">

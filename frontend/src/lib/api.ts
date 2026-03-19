@@ -9,7 +9,7 @@ const api = ky.create({
             async (request, options, response) => {
                 if (!response.ok) {
                     if (response.status === 401) {
-                        if (!request.url.endsWith("/users/")) {
+                        if (request.method !== "GET") {
                             toast.error("You must be logged in.", { icon: "🔒" })
                         }
                     } else if (response.status === 403) {
@@ -19,14 +19,6 @@ const api = ky.create({
                     } else if (request.method !== "GET" && response.status >= 400) {
                         const body = await response.clone().json().catch(() => null)
                         toast.error(body?.detail || "An error occurred.")
-                    }
-                } else if (request.method !== "GET") {
-                    if (request.method === "POST") {
-                        toast.success("Created successfully.")
-                    } else if (request.method === "PATCH") {
-                        toast.success("Updated successfully.")
-                    } else if (request.method === "DELETE") {
-                        toast.success("Deleted successfully.")
                     }
                 }
             }

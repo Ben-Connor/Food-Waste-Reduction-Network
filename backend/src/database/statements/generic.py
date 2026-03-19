@@ -2,7 +2,10 @@ from typing import cast, Mapping, Annotated, Any, Sequence
 from enum import Enum
 
 from sqlalchemy import literal, cast as sqlalchemy_cast
-from sqlalchemy.dialects.postgresql import insert as postgresql_insert, Insert as PostgreSQLInsert
+from sqlalchemy.dialects.postgresql import (
+    insert as postgresql_insert,
+    Insert as PostgreSQLInsert,
+)
 from sqlalchemy.sql.expression import Select
 from sqlalchemy.sql.dml import ReturningInsert
 from sqlalchemy.sql.elements import BindParameter, Cast

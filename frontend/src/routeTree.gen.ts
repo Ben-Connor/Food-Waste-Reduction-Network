@@ -9,6 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as StatsRouteImport } from './routes/stats'
+import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MyListingsIndexRouteImport } from './routes/my-listings/index'
@@ -17,6 +20,21 @@ import { Route as ListingsIndexRouteImport } from './routes/listings/index'
 import { Route as ListingsCreateRouteImport } from './routes/listings/create'
 import { Route as ListingsListingIdRouteImport } from './routes/listings/$listingId'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsRoute = StatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SafetyRoute = SafetyRouteImport.update({
+  id: '/safety',
+  path: '/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -56,6 +74,9 @@ const ListingsListingIdRoute = ListingsListingIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/safety': typeof SafetyRoute
+  '/stats': typeof StatsRoute
+  '/terms': typeof TermsRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
   '/listings/create': typeof ListingsCreateRoute
   '/listings/': typeof ListingsIndexRoute
@@ -65,6 +86,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/safety': typeof SafetyRoute
+  '/stats': typeof StatsRoute
+  '/terms': typeof TermsRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
   '/listings/create': typeof ListingsCreateRoute
   '/listings': typeof ListingsIndexRoute
@@ -75,6 +99,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/safety': typeof SafetyRoute
+  '/stats': typeof StatsRoute
+  '/terms': typeof TermsRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
   '/listings/create': typeof ListingsCreateRoute
   '/listings/': typeof ListingsIndexRoute
@@ -86,6 +113,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/safety'
+    | '/stats'
+    | '/terms'
     | '/listings/$listingId'
     | '/listings/create'
     | '/listings/'
@@ -95,6 +125,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/safety'
+    | '/stats'
+    | '/terms'
     | '/listings/$listingId'
     | '/listings/create'
     | '/listings'
@@ -104,6 +137,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/login'
+    | '/safety'
+    | '/stats'
+    | '/terms'
     | '/listings/$listingId'
     | '/listings/create'
     | '/listings/'
@@ -114,6 +150,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
+  SafetyRoute: typeof SafetyRoute
+  StatsRoute: typeof StatsRoute
+  TermsRoute: typeof TermsRoute
   ListingsListingIdRoute: typeof ListingsListingIdRoute
   ListingsCreateRoute: typeof ListingsCreateRoute
   ListingsIndexRoute: typeof ListingsIndexRoute
@@ -123,6 +162,27 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats': {
+      id: '/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof StatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/safety': {
+      id: '/safety'
+      path: '/safety'
+      fullPath: '/safety'
+      preLoaderRoute: typeof SafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -178,6 +238,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
+  SafetyRoute: SafetyRoute,
+  StatsRoute: StatsRoute,
+  TermsRoute: TermsRoute,
   ListingsListingIdRoute: ListingsListingIdRoute,
   ListingsCreateRoute: ListingsCreateRoute,
   ListingsIndexRoute: ListingsIndexRoute,

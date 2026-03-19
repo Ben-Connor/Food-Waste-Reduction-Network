@@ -14,7 +14,7 @@ class GithubUser(OAuthUser[GithubUserSchema]):
 
     @property
     def username(self) -> str | None:
-        return self.schema.name
+        return self.schema.name or self.schema.login
 
     @property
     def image(self) -> str | None:

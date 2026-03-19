@@ -155,7 +155,7 @@ const MessagesPage = () => {
                     <div className="p-4 font-semibold text-sm text-muted-foreground border-b">
                         Conversations
                     </div>
-                    <div className="flex-1 overflow-y-auto no-scrollbar">
+                    <div className="flex-1 overflow-y-auto no-scrollbar" role="list">
                         {conversationsLoading ? (
                             <div className="p-4 space-y-3">
                                 {[...Array(3)].map((_, i) => (
@@ -251,6 +251,7 @@ const MessagesPage = () => {
                             <div className="flex items-center gap-2 p-4">
                                 <Input
                                     id="message-input"
+                                    aria-label="Message input"
                                     placeholder="Type a message..."
                                     value={messageText}
                                     onChange={(e) => setMessageText(e.target.value)}
@@ -260,6 +261,7 @@ const MessagesPage = () => {
                                 />
                                 <Button
                                     id="send-message-btn"
+                                    aria-label="Send message"
                                     size="icon"
                                     onClick={handleSend}
                                     disabled={!messageText.trim() || sendMutation.isPending}
@@ -284,6 +286,7 @@ interface ConversationItemProps {
 
 const ConversationItem = ({ conversation, isSelected, onClick, formatTime }: ConversationItemProps) => (
     <button
+        role="listitem"
         className={`w-full flex items-center gap-3 p-3 text-left transition-colors hover:bg-accent/50 ${isSelected ? "bg-accent" : ""
             }`}
         onClick={onClick}

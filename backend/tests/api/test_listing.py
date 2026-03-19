@@ -1,5 +1,7 @@
+from datetime import UTC, timedelta, datetime
 from fastapi import status
 from fastapi.testclient import TestClient
+from sqlmodel import update, col
 
 from src.api.routers.listing.schemas import (
     GetListingResponseSchema,
@@ -39,6 +41,27 @@ def test_get_listings(client: TestClient, listing: ListingTable) -> None:
 
     response_filtered_status = client.get("api/v1/listings/?filters=is_available")
     assert response_filtered_status.status_code == status.HTTP_200_OK
+
+
+def test_get_listings_unauthenticated(
+    unauthenticated_client: TestClient, listing: ListingTable
+) -> None:
+    response = unauthenticated_client.get("api/v1/listings/")
+    assert response.status_code == status.HTTP_200_OK
+    data = GetListingsResponseSchema.model_validate(response.json())
+    assert len(data.listings) > 0
+    # Pickup instructions should be stripped for unauthenticated users
+    assert data.listings[0].pickup_instructions == ""
+
+
+def test_get_listing_unauthenticated(
+    unauthenticated_client: TestClient, listing: ListingTable
+) -> None:
+    response = unauthenticated_client.get(f"api/v1/listings/{listing.id}")
+    assert response.status_code == status.HTTP_200_OK
+    data = GetListingResponseSchema.model_validate(response.json())
+    assert data.listing.id == listing.id
+    assert data.listing.pickup_instructions == ""
 
 
 def test_get_listing_not_found(client: TestClient) -> None:
@@ -119,3 +142,89 @@ def test_delete_listing_forbidden(
 
     response = client.delete(f"api/v1/listings/{other_listing.id}")
     assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+def test_create_listing_past_expiry_rejected(client: TestClient, user: UserTable) -> None:
+    past_date = datetime.now(tz=UTC) - timedelta(days=1)
+    payload = {
+        "title": LISTING_001.title,
+        "description": LISTING_001.description,
+        "category": LISTING_001.category,
+        "quantityDescription": LISTING_001.quantity_description,
+        "postcode": LISTING_001.postcode,
+        "expiryDate": past_date.isoformat(),
+        "allergens": [a.value for a in LISTING_001.allergens],
+    }
+
+    response = client.post("api/v1/listings/", json=payload)
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+
+def test_postcode_validation_rejects_invalid(client: TestClient, user: UserTable) -> None:
+    payload = {
+        "title": LISTING_001.title,
+        "description": LISTING_001.description,
+        "category": LISTING_001.category,
+        "quantityDescription": LISTING_001.quantity_description,
+        "postcode": "not a postcode",
+        "expiryDate": (datetime.now(tz=UTC) + timedelta(days=3)).isoformat(),
+        "allergens": [a.value for a in LISTING_001.allergens],
+    }
+
+    response = client.post("api/v1/listings/", json=payload)
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+
+def test_expired_listings_excluded_from_feed(
+    client: TestClient, session: BegunSession, user: UserTable
+) -> None:
+    from src.lib.models.lib.consts import ListingStatus
+
+    expired_listing = insert_listing(session, LISTING_001, lister_id=user.id)
+    session.execute(
+        update(ListingTable)
+        .where(col(ListingTable.id) == expired_listing.id)
+        .values(status=ListingStatus.EXPIRED)
+    )
+    session.flush()
+
+    response = client.get("api/v1/listings/")
+    assert response.status_code == status.HTTP_200_OK
+    data = GetListingsResponseSchema.model_validate(response.json())
+    listing_ids = [listing.id for listing in data.listings]
+    assert expired_listing.id not in listing_ids
+
+
+def test_create_listing_profanity_rejected(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/listings/",
+        json={
+            "title": "Shit Bread",
+            "description": "test description",
+            "category": "bakery",
+            "quantityDescription": "1 loaf",
+            "postcode": "BA2 7AY",
+            "expiryDate": (datetime.now(UTC) + timedelta(days=3)).isoformat(),
+            "allergens": ["gluten"],
+        },
+    )
+    assert response.status_code == 400
+    assert "Inappropriate content" in response.json()["detail"]
+
+
+def test_hidden_listings_excluded_from_feed(
+    client: TestClient, session: BegunSession, user: UserTable
+) -> None:
+    hidden_listing = insert_listing(session, LISTING_001, lister_id=user.id)
+    session.execute(
+        update(ListingTable).where(col(ListingTable.id) == hidden_listing.id).values(is_hidden=True)
+    )
+    session.flush()
+
+    response = client.get("api/v1/listings/")
+    assert response.status_code == status.HTTP_200_OK
+    data = GetListingsResponseSchema.model_validate(response.json())
+    listing_ids = [listing.id for listing in data.listings]
+    assert hidden_listing.id not in listing_ids

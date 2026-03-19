@@ -12,6 +12,7 @@ class User(SQLModel):
     email_verified: datetime | None = Field(nullable=True, sa_type=DateTime(timezone=True))  # type: ignore[call-overload]
     image: str | None = Field(nullable=True)
     is_active: bool = Field(default=True)
+    is_admin: bool = Field(default=False)
     reputation_score: float | None = Field(default=None, nullable=True)
 
 

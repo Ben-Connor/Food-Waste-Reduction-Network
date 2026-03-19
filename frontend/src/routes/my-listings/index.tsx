@@ -12,6 +12,7 @@ import { useUserStore } from "@/lib/stores/user"
 import { createMyListingColumns } from "@/lib/tables/my-listings"
 import { listingColumns } from "@/lib/tables/listings"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { toast } from "sonner"
 
 export const Route = createFileRoute("/my-listings/")({
     validateSearch: (search: Record<string, unknown>) => {
@@ -48,6 +49,7 @@ const MyListingsPage = () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.MY_LISTINGS] })
             queryClient.invalidateQueries({ queryKey: [QueryKey.MY_LISTINGS + "_reserved"] })
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
+            toast.success("Item marked as collected.")
         },
     })
 

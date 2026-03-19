@@ -6,7 +6,7 @@ from docker.errors import APIError
 from fastapi.testclient import TestClient
 from fastapi import Request
 from sqlmodel import create_engine
-from sqlalchemy import Engine, event
+from sqlalchemy import Engine, event, text
 from sqlalchemy.orm import SessionTransaction
 
 from src.configuration.configuration import CONFIGURATION
@@ -23,7 +23,10 @@ from src.database.tables import create_tables, drop_tables
 
 from .lib.queries import insert_user, insert_authentication_session, insert_listing
 from .lib.consts import USER_001, AUTHENTICATION_SESSION, LISTING_001
-from .database.lib.consts import POSTGRESQL_CONTAINER_IMAGE, POSTGRESQL_CONTAINER_HEALTHCHECK
+from .database.lib.consts import (
+    POSTGRESQL_CONTAINER_IMAGE,
+    POSTGRESQL_CONTAINER_HEALTHCHECK,
+)
 
 
 @pytest.fixture(name="database_container", scope="session")
@@ -51,6 +54,10 @@ def engine_url_fixture(database_container: PostgresContainer) -> str:
 def engine_fixture(engine_url: str) -> Iterator[Engine]:
     engine = create_engine(engine_url, future=True)
     create_tables(engine)
+    with engine.connect() as conn:
+        conn.execute(text("CREATE EXTENSION IF NOT EXISTS cube"))
+        conn.execute(text("CREATE EXTENSION IF NOT EXISTS earthdistance"))
+        conn.commit()
     yield engine
     drop_tables(engine)
 
@@ -109,7 +116,9 @@ def unauthenticated_client_fixture(session: BegunSession) -> Iterator[TestClient
 
 @pytest.fixture(name="client")
 def client_fixture(
-    session: BegunSession, user: UserTable, authentication_session: AuthenticationSessionTable
+    session: BegunSession,
+    user: UserTable,
+    authentication_session: AuthenticationSessionTable,
 ) -> Iterator[TestClient]:
     def get_session_override() -> BegunSession:
         return session
@@ -119,7 +128,8 @@ def client_fixture(
 
     def get_request_session_override() -> RequestSessionSchema:
         return RequestSessionSchema(
-            session_id=authentication_session.id, expires_at=authentication_session.expires_at
+            session_id=authentication_session.id,
+            expires_at=authentication_session.expires_at,
         )
 
     app.dependency_overrides[get_session_dependency] = get_session_override

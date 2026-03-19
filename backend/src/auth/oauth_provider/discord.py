@@ -40,7 +40,9 @@ class DiscordProvider(OAuthProvider[DiscordUserSchema, DiscordUser]):
     def scopes(self) -> list[str]:
         return ["identify", "email"]
 
-    def build_oauth_user(self, schema: dict[str, Any]) -> DiscordUser:
+    def build_oauth_user(
+        self, schema: dict[str, Any], emails: list[dict[str, Any]] | None = None
+    ) -> DiscordUser:
         return DiscordUser(DiscordUserSchema.model_validate(schema, from_attributes=False))
 
 

@@ -7,6 +7,8 @@ export const UserSchema = z.object({
     username: z.string(),
     email: z.string(),
     image: z.string().nullable(),
+    isAdmin: z.boolean(),
+    reputationScore: z.number().nullable(),
 })
 
 export const UserResponseSchema = z.object({

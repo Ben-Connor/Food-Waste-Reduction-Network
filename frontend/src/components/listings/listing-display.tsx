@@ -1,11 +1,14 @@
-import { BackendListing, ListingStatus } from "@/lib/types"
-import { ALLERGEN_LABELS, CATEGORY_LABELS, STATUS_LABELS, STATUS_VARIANTS } from "@/lib/tables/listings"
+import { useState } from "react"
+import { BackendListing, BackendUser, ListingStatus } from "@/lib/types"
+import { ALLERGEN_LABELS, CATEGORY_LABELS, DIETARY_CATEGORY_LABELS, STATUS_LABELS, STATUS_VARIANTS } from "@/lib/tables/listings"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { MapPin, Calendar, Info, AlertTriangle, Package, MessageSquare, Check, Flag } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { MapPin, Calendar, Info, AlertTriangle, Package, MessageSquare, Check, Flag, Star, ImageOff } from "lucide-react"
 import { blockUser } from "@/lib/mutations/user"
 import { reportListing } from "@/lib/mutations/listings"
+import { StarRating } from "@/components/custom-ui/star-rating"
 import { toast } from "sonner"
 
 interface ListingDisplayProps {
@@ -16,12 +19,15 @@ interface ListingDisplayProps {
     isUnreserving: boolean
     isDeleting: boolean
     isCollecting: boolean
+    isRating: boolean
+    listerProfile: BackendUser | undefined
     onEdit: () => void
     onDelete: () => void
     onReserve: () => void
     onUnreserve: () => void
     onCollect: () => void
     onMessage: () => void
+    onRate: (targetUserId: number, rating: number) => void
 }
 
 export const ListingDisplay = ({
@@ -32,26 +38,61 @@ export const ListingDisplay = ({
     isUnreserving,
     isDeleting,
     isCollecting,
+    isRating,
+    listerProfile,
     onEdit,
     onDelete,
     onReserve,
     onUnreserve,
     onCollect,
-    onMessage
+    onMessage,
+    onRate,
 }: ListingDisplayProps) => {
     const isAvailable = listing.status === ListingStatus.AVAILABLE
     const isReserved = listing.status === ListingStatus.RESERVED
+    const isCollected = listing.status === ListingStatus.COLLECTED
+    const canRate = isCollected && (isOwner || isReserver)
+
+    const [ratingDialogOpen, setRatingDialogOpen] = useState(false)
+    const [selectedRating, setSelectedRating] = useState(0)
+
+    // The party being rated: owner rates the reserver (not applicable here since we
+    // only have lister's profile), reserver rates the lister.
+    // In both cases the target is the other party. We surface rating the lister from
+    // the reserver's perspective, and rating the reserver from the owner's perspective
+    // is not yet supported (no reserver public profile endpoint). For now we support
+    // the reserver rating the lister.
+    const ratingTargetId = isOwner ? listing.reservedBy : listing.listerId
+    const ratingTargetName = isOwner ? `reserver` : (listerProfile?.username ?? "seller")
+
+    const handleRatingSubmit = () => {
+        if (selectedRating === 0 || ratingTargetId === null) return
+        onRate(ratingTargetId, selectedRating)
+        setRatingDialogOpen(false)
+        setSelectedRating(0)
+    }
 
     return (
+        <div className="flex w-full flex-col gap-6">
+            {listing.isHidden && (
+                <div className="flex items-center gap-3 rounded-lg border border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-800 dark:border-orange-800 dark:bg-orange-950/30 dark:text-orange-300">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    This listing has been flagged for review and is currently hidden from the public feed.
+                </div>
+            )}
         <div className="flex w-full flex-col md:flex-row gap-8">
             {/* Left Column: Image and Description */}
             <div className="flex flex-col flex-1 gap-6 w-full">
-                <div className="flex w-full aspect-square overflow-hidden rounded-xl border bg-muted">
-                    <img
-                        src={listing.imageUrl ?? undefined}
-                        alt={listing.title}
-                        className="w-full h-full object-cover"
-                    />
+                <div className="flex w-full aspect-square overflow-hidden rounded-xl border bg-muted items-center justify-center">
+                    {listing.imageUrl ? (
+                        <img
+                            src={listing.imageUrl}
+                            alt={listing.title}
+                            className="w-full h-full object-cover"
+                        />
+                    ) : (
+                        <ImageOff className="h-16 w-16 text-muted-foreground" />
+                    )}
                 </div>
                 <div className="flex flex-col gap-2">
                     <h2 className="text-xl font-semibold">Description</h2>
@@ -89,8 +130,8 @@ export const ListingDisplay = ({
                         </div>
                         <div className="flex items-center gap-3 text-sm">
                             <MapPin className="h-4 w-4 text-muted-foreground" />
-                            <span className="font-medium">Location:</span>
-                            <span className="text-muted-foreground">{listing.approximateLocation}</span>
+                            <span className="font-medium">Postcode:</span>
+                            <span className="text-muted-foreground">{listing.postcode}</span>
                         </div>
                         <div className="flex items-center gap-3 text-sm">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -108,6 +149,13 @@ export const ListingDisplay = ({
                                 </div>
                             </div>
                         )}
+                        {listerProfile && (
+                            <div className="flex items-center gap-3 text-sm pt-3 border-t">
+                                <Star className="h-4 w-4 text-muted-foreground" />
+                                <span className="font-medium">Seller reputation:</span>
+                                <StarRating currentRating={listerProfile.reputationScore} readonly />
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
 
@@ -119,9 +167,19 @@ export const ListingDisplay = ({
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-4 text-sm">
-                        <div className="flex flex-col gap-1">
-                            <span className="font-medium">Dietary Info:</span>
-                            <span className="text-muted-foreground">{listing.dietaryInfo || "None specified"}</span>
+                        <div className="flex flex-col gap-2">
+                            <span className="font-medium">Dietary Categories:</span>
+                            {listing.dietaryCategories.length > 0 ? (
+                                <div className="flex flex-wrap gap-2">
+                                    {listing.dietaryCategories.map(d => (
+                                        <Badge key={d} variant="outline" className="bg-background">
+                                            {DIETARY_CATEGORY_LABELS[d]}
+                                        </Badge>
+                                    ))}
+                                </div>
+                            ) : (
+                                <span className="text-muted-foreground">None specified</span>
+                            )}
                         </div>
                         <div className="flex flex-col gap-2">
                             <span className="font-medium">Allergens:</span>
@@ -210,11 +268,20 @@ export const ListingDisplay = ({
                                 Message Poster
                             </Button>
 
-                            <div className="flex flex-col gap-2">
+                            <p className="text-xs text-muted-foreground">
+                            Remember to follow{" "}
+                            <a href="/safety" className="underline hover:text-foreground">
+                                safe food collection practices
+                            </a>
+                            .
+                        </p>
+
+                        <div className="flex flex-col gap-2">
                                 <Button
                                     variant="ghost"
                                     size="sm"
                                     className="text-muted-foreground hover:text-destructive"
+                                    aria-label="Block this user"
                                     onClick={async () => {
                                         try {
                                             await blockUser(listing.listerId)
@@ -232,6 +299,7 @@ export const ListingDisplay = ({
                                     variant="ghost"
                                     size="sm"
                                     className="text-muted-foreground hover:text-destructive"
+                                    aria-label="Report this listing"
                                     onClick={async () => {
                                         const reason = prompt("Please enter a reason for reporting this listing:")
                                         if (!reason) {
@@ -253,8 +321,55 @@ export const ListingDisplay = ({
                             </div>
                         </div>
                     )}
+
+                    {canRate && (
+                        <div className="flex flex-col gap-3 pt-2 border-t">
+                            <p className="text-sm text-muted-foreground">
+                                This transaction is complete. Rate your experience with the {ratingTargetName}.
+                            </p>
+                            <Button
+                                variant="outline"
+                                size="lg"
+                                className="w-full h-12 transition-all active:scale-95"
+                                disabled={isRating || ratingTargetId === null}
+                                onClick={() => setRatingDialogOpen(true)}
+                            >
+                                <Star className="mr-2 h-4 w-4" />
+                                Rate Transaction
+                            </Button>
+                        </div>
+                    )}
                 </div>
             </div>
+        </div>
+
+        <Dialog open={ratingDialogOpen} onOpenChange={setRatingDialogOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Rate your experience</DialogTitle>
+                </DialogHeader>
+                <div className="flex flex-col gap-4 py-2">
+                    <p className="text-sm text-muted-foreground">
+                        How would you rate your experience with <span className="font-medium text-foreground">{ratingTargetName}</span>?
+                    </p>
+                    <StarRating
+                        currentRating={selectedRating > 0 ? selectedRating : null}
+                        onRate={setSelectedRating}
+                    />
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setRatingDialogOpen(false)}>
+                        Cancel
+                    </Button>
+                    <Button
+                        disabled={selectedRating === 0 || isRating}
+                        onClick={handleRatingSubmit}
+                    >
+                        {isRating ? "Submitting..." : "Submit Rating"}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
         </div>
     )
 }

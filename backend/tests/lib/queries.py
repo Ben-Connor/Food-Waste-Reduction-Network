@@ -10,7 +10,12 @@ from src.database.tables import (
     UserBlockTable,
     MessageTable,
 )
-from src.lib.models import UserModel, AuthenticationSessionModel, ListingModel, MessageModel
+from src.lib.models import (
+    UserModel,
+    AuthenticationSessionModel,
+    ListingModel,
+    MessageModel,
+)
 
 
 def insert_user(session: BegunSession, user_model: UserModel) -> UserTable:
@@ -22,6 +27,7 @@ def insert_user(session: BegunSession, user_model: UserModel) -> UserTable:
             email_verified=user_model.email_verified,
             image=user_model.image,
             is_active=user_model.is_active,
+            is_admin=user_model.is_admin,
             reputation_score=user_model.reputation_score,
         )
         .returning(UserTable)
@@ -43,7 +49,10 @@ def insert_block(session: BegunSession, *, blocker_id: int, blocked_id: int) -> 
 
 
 def insert_authentication_session(
-    session: BegunSession, authentication_session_model: AuthenticationSessionModel, *, user_id: int
+    session: BegunSession,
+    authentication_session_model: AuthenticationSessionModel,
+    *,
+    user_id: int,
 ) -> AuthenticationSessionTable:
     authentication_session = session.scalar(
         insert(AuthenticationSessionTable)
@@ -68,13 +77,13 @@ def insert_listing(
             description=listing_model.description,
             category=listing_model.category,
             quantity_description=listing_model.quantity_description,
-            approximate_location=listing_model.approximate_location,
+            postcode=listing_model.postcode,
             pickup_instructions=listing_model.pickup_instructions,
             expiry_date=listing_model.expiry_date,
             status=listing_model.status,
             allergens=listing_model.allergens,
             allergen_notes=listing_model.allergen_notes,
-            dietary_info=listing_model.dietary_info,
+            dietary_categories=listing_model.dietary_categories,
             image_url=listing_model.image_url,
             safety_questionnaire_completed=listing_model.safety_questionnaire_completed,
             reserved_by=listing_model.reserved_by,
