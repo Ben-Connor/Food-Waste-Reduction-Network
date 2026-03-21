@@ -37,10 +37,24 @@ class GithubProvider(OAuthProvider[GithubUserSchema, GithubUser]):
         return "https://api.github.com/user"
 
     @property
+    def user_emails_url(self) -> str | None:
+        return "https://api.github.com/user/emails"
+
+    @property
     def scopes(self) -> list[str]:
         return ["read:user", "user:email"]
 
-    def build_oauth_user(self, schema: dict[str, Any]) -> GithubUser:
+    def build_oauth_user(
+        self, schema: dict[str, Any], emails: list[dict[str, Any]] | None = None
+    ) -> GithubUser:
+        if schema.get("email") is None and emails:
+            primary_email = next(
+                (e["email"] for e in emails if e.get("primary") and e.get("verified")),
+                None,
+            )
+            if primary_email is not None:
+                schema["email"] = primary_email
+        print(schema)
         return GithubUser(GithubUserSchema.model_validate(schema, from_attributes=False))
 
 

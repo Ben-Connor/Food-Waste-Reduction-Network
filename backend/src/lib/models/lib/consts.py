@@ -39,3 +39,16 @@ class Allergen(StrEnum):
     SOYBEANS = "soybeans"
     SULPHITES = "sulphites"
     UNKNOWN = "unknown"
+
+
+class DietaryCategory(StrEnum):
+    ORGANIC = "organic"
+    VEGAN = "vegan"
+    HALAL = "halal"
+    VEGETARIAN = "vegetarian"
+    PESCATARIAN = "pescatarian"
+    KOSHER = "kosher"
+    GLUTEN_FREE = "gluten_free"
+    DAIRY_FREE = "dairy_free"
+    NUT_FREE = "nut_free"
+    NONE = "none"

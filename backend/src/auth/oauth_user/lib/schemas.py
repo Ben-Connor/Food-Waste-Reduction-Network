@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict
 class OAuthUserSchema(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
+        extra="ignore",
     )
 
 
@@ -27,57 +28,9 @@ class DiscordUserSchema(OAuthUserSchema):
     avatar_decoration_data: str | None = None
 
 
-class GithubPlan(BaseModel):
-    collaborators: int
-    name: str
-    space: int
-    private_repos: int
-
-
 class GithubUserSchema(OAuthUserSchema):
-    login: str
     id: int
-    user_view_type: str | None = None
-    node_id: str
+    login: str
+    email: str | None = None
+    name: str | None = None
     avatar_url: str
-    gravatar_id: str | None
-    url: str
-    html_url: str
-    followers_url: str
-    following_url: str
-    gists_url: str
-    starred_url: str
-    subscriptions_url: str
-    organizations_url: str
-    repos_url: str
-    events_url: str
-    received_events_url: str
-    type: str
-    site_admin: bool
-    name: str | None
-    company: str | None
-    blog: str | None
-    location: str | None
-    email: str | None
-    notification_email: str | None = None
-    hireable: bool | None
-    bio: str | None
-    twitter_username: str | None = None
-    public_repos: int
-    public_gists: int
-    followers: int
-    following: int
-    created_at: str
-    updated_at: str
-    private_gists: int | None = None
-    total_private_repos: int | None = None
-    owned_private_repos: int | None = None
-    disk_usage: int | None = None
-    collaborators: int | None = None
-
-
-class PrivateGithubUserSchema(GithubUserSchema):
-    two_factor_authentication: bool
-    plan: GithubPlan | None = None
-    business_plus: bool | None = None
-    ldap_dn: str | None = None

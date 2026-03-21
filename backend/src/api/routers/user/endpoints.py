@@ -7,6 +7,7 @@ from .schemas import (
     PatchUserRequestSchema,
     PatchUserResponseSchema,
     GetUserResponseSchema,
+    GetPublicUserResponseSchema,
     PostUserRatingRequestSchema,
     PostUserRatingResponseSchema,
 )
@@ -31,7 +32,8 @@ def rate_user(
 ) -> PostUserRatingResponseSchema:
     if user.id == target_user_id:
         raise HTTPException(
-            status.HTTP_400_BAD_REQUEST, detail="Cannot submit a self-referential rating."
+            status.HTTP_400_BAD_REQUEST,
+            detail="Cannot submit a self-referential rating.",
         )
     values = rating_data.model_dump()
     stmt = (
@@ -60,7 +62,8 @@ def rate_user(
     new_average = session.scalar(avg_stmt)
     if new_average is None:
         raise HTTPException(
-            status.HTTP_400_BAD_REQUEST, detail="Error calculating new target user reputation."
+            status.HTTP_400_BAD_REQUEST,
+            detail="Error calculating new target user reputation.",
         )
 
     selection = select(UserTable).where(UserTable.id == target_user_id)
@@ -85,6 +88,18 @@ def rate_user(
 @_router.get("/", response_model=GetUserResponseSchema)
 def get_user(user: UserDep) -> GetUserResponseSchema:
     return GetUserResponseSchema(user=user)
+
+
+@_router.get("/{user_id}", response_model=GetPublicUserResponseSchema)
+def get_public_user(
+    user_id: int,
+    session: SessionDep,
+) -> GetPublicUserResponseSchema:
+    selection = select(UserTable).where(UserTable.id == user_id)
+    target_user = session.scalar(selection)
+    if target_user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found.")
+    return GetPublicUserResponseSchema(user=target_user)
 
 
 @_router.patch("/", response_model=PatchUserResponseSchema)

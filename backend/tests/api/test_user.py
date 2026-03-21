@@ -5,6 +5,7 @@ from src.database.begun_session import BegunSession
 from src.api.routers.user.schemas import (
     PatchUserResponseSchema,
     GetUserResponseSchema,
+    GetPublicUserResponseSchema,
 )
 from src.database.tables import UserTable
 
@@ -97,6 +98,28 @@ def test_rate_user_self_rating_rejected(client: TestClient, user: UserTable) -> 
 def test_rate_user_unknown_target_user(client: TestClient) -> None:
     response = client.post("api/v1/users/rating/999999999", json={"rating": 5})
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+def test_get_public_user(client: TestClient, user: UserTable) -> None:
+    response = client.get(f"/api/v1/users/{user.id}")
+    assert response.status_code == 200
+    data = GetPublicUserResponseSchema.model_validate(response.json())
+    assert data.user.id == user.id
+    assert data.user.username == user.username
+
+
+def test_get_public_user_not_found(client: TestClient) -> None:
+    response = client.get("/api/v1/users/999999")
+    assert response.status_code == 404
+
+
+def test_get_public_user_unauthenticated(
+    unauthenticated_client: TestClient, session: BegunSession, user: UserTable
+) -> None:
+    response = unauthenticated_client.get(f"/api/v1/users/{user.id}")
+    assert response.status_code == 200
+    data = GetPublicUserResponseSchema.model_validate(response.json())
+    assert data.user.id == user.id
 
 
 def test_user_blocking(client: TestClient, user: UserTable, session: BegunSession) -> None:

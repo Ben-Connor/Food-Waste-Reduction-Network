@@ -5,7 +5,12 @@ from sqlmodel import select
 from .database import get_session
 from ..configuration import LOGGER, CONFIGURATION
 from .tables import UserTable, ListingTable
-from ..lib.models.lib.consts import ListingCategory, ListingStatus, Allergen
+from ..lib.models.lib.consts import (
+    DietaryCategory,
+    ListingCategory,
+    ListingStatus,
+    Allergen,
+)
 from ..lib import now
 
 
@@ -38,32 +43,36 @@ def seed_database() -> None:
                 description="Freshly baked sourdough loaf. Leftover from bakery.",
                 category=ListingCategory.BAKERY,
                 quantity_description="2 Loaves",
-                approximate_location="Downtown Bakery",
+                postcode="BA2 7AY",
                 pickup_instructions="Ask for John at the counter",
                 expiry_date=datetime.now(timezone.utc) + timedelta(days=2),
                 status=ListingStatus.AVAILABLE,
                 allergens=[Allergen.GLUTEN],
                 allergen_notes="Baked in facility with nuts",
-                dietary_info="Vegan",
+                dietary_categories=[DietaryCategory.VEGAN],
                 image_url="https://images.unsplash.com/photo-1589367920969-ab8e050eb0e9",
                 safety_questionnaire_completed=True,
                 lister_id=user_table.id,
+                latitude=51.3811,
+                longitude=-2.3590,
             ),
             ListingTable(
                 title="Fresh Apples",
                 description="A big bag of fresh organic apples from my garden.",
                 category=ListingCategory.FRUIT_AND_VEG,
                 quantity_description="5 kg",
-                approximate_location="Northside Suburbs",
+                postcode="BA1 5BG",
                 pickup_instructions="Leave by the front porch",
                 expiry_date=datetime.now(timezone.utc) + timedelta(days=5),
                 status=ListingStatus.AVAILABLE,
                 allergens=[],
                 allergen_notes=None,
-                dietary_info="Vegan, Organic",
+                dietary_categories=[DietaryCategory.VEGAN, DietaryCategory.ORGANIC],
                 image_url=None,
                 safety_questionnaire_completed=True,
                 lister_id=user_table.id,
+                latitude=51.3890,
+                longitude=-2.3556,
             ),
         ]
 

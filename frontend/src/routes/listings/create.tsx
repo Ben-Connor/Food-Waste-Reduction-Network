@@ -5,6 +5,7 @@ import { ListingCreateForm } from "@/components/listings/listing-create-form"
 import { RouteUrl, QueryKey } from "@/lib/consts"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft } from "lucide-react"
+import { toast } from "sonner"
 
 export const Route = createFileRoute('/listings/create')({
     component: () => <CreateListingPage />,
@@ -19,8 +20,10 @@ const CreateListingPage = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
             queryClient.invalidateQueries({ queryKey: [QueryKey.MY_LISTINGS] })
+            toast.success("Listing posted successfully.")
             navigate({ to: RouteUrl.LISTINGS.toString() })
-        }
+        },
+        onError: () => {},
     })
 
     return (

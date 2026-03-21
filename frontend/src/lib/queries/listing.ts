@@ -2,8 +2,22 @@ import { ListingsResponseSchema, ListingResponseSchema } from "../schemas/api/li
 import { BackendListing } from "../types"
 import api from "../api"
 
-export const getListings = async (): Promise<BackendListing[]> => {
-    const res = await api.get("listings").json()
+export interface LocationFilter {
+    latitude: number;
+    longitude: number;
+    radiusMiles: number;
+}
+
+export const getListings = async (locationFilter?: LocationFilter): Promise<BackendListing[]> => {
+    const searchParams: Record<string, string> = {
+        "filters": "is_available",
+    }
+    if (locationFilter) {
+        searchParams["latitude"] = locationFilter.latitude.toString()
+        searchParams["longitude"] = locationFilter.longitude.toString()
+        searchParams["radiusMiles"] = locationFilter.radiusMiles.toString()
+    }
+    const res = await api.get("listings/", { searchParams }).json()
     return ListingsResponseSchema.parse(res).listings
 }
 

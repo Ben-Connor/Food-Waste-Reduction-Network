@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState, useRef, useEffect, useCallback } from "react"
 import { useShallow } from "zustand/react/shallow"
+import { HTTPError } from "ky"
 
 import { QueryKey } from "@/lib/consts"
 import { useUserStore } from "@/lib/stores/user"
@@ -44,11 +45,12 @@ const MessagesPage = () => {
         refetchInterval: 5000,
     })
 
-    const { data: messages = [], isLoading: messagesLoading } = useQuery({
+    const { data: messages = [], isLoading: messagesLoading, error: messagesError } = useQuery({
         queryKey: [QueryKey.MESSAGES, selectedPartnerId],
         queryFn: () => getConversation(selectedPartnerId!),
         enabled: !!user && selectedPartnerId !== null,
         refetchInterval: 3000,
+        retry: false,
     })
 
     const sendMutation = useMutation({
@@ -81,6 +83,13 @@ const MessagesPage = () => {
             }
         }
     }, [messages, selectedPartnerId, user])
+
+    useEffect(() => {
+        if (messagesError instanceof HTTPError && messagesError.response.status === 403) {
+            setSelectedPartnerId(null)
+            queryClient.invalidateQueries({ queryKey: [QueryKey.CONVERSATIONS] })
+        }
+    }, [messagesError, queryClient])
 
     // WebSocket for real-time updates
     useEffect(() => {
@@ -155,7 +164,7 @@ const MessagesPage = () => {
                     <div className="p-4 font-semibold text-sm text-muted-foreground border-b">
                         Conversations
                     </div>
-                    <div className="flex-1 overflow-y-auto no-scrollbar">
+                    <div className="flex-1 overflow-y-auto no-scrollbar" role="list">
                         {conversationsLoading ? (
                             <div className="p-4 space-y-3">
                                 {[...Array(3)].map((_, i) => (
@@ -211,7 +220,7 @@ const MessagesPage = () => {
                                             setSelectedPartnerId(null)
                                             queryClient.invalidateQueries({ queryKey: [QueryKey.CONVERSATIONS] })
                                         } catch {
-                                            toast.error("Failed to block user.")
+                                            // Global handler shows API detail
                                         }
                                     }}
                                 >
@@ -251,6 +260,7 @@ const MessagesPage = () => {
                             <div className="flex items-center gap-2 p-4">
                                 <Input
                                     id="message-input"
+                                    aria-label="Message input"
                                     placeholder="Type a message..."
                                     value={messageText}
                                     onChange={(e) => setMessageText(e.target.value)}
@@ -260,6 +270,7 @@ const MessagesPage = () => {
                                 />
                                 <Button
                                     id="send-message-btn"
+                                    aria-label="Send message"
                                     size="icon"
                                     onClick={handleSend}
                                     disabled={!messageText.trim() || sendMutation.isPending}
@@ -284,6 +295,7 @@ interface ConversationItemProps {
 
 const ConversationItem = ({ conversation, isSelected, onClick, formatTime }: ConversationItemProps) => (
     <button
+        role="listitem"
         className={`w-full flex items-center gap-3 p-3 text-left transition-colors hover:bg-accent/50 ${isSelected ? "bg-accent" : ""
             }`}
         onClick={onClick}

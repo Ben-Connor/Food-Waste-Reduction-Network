@@ -1,6 +1,8 @@
+import asyncio
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 from ..database.seed import seed_database
+from .tasks import expire_listings_loop
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,11 +23,16 @@ from ..configuration import CONFIGURATION
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    seed_database()
+    task = asyncio.create_task(expire_listings_loop())
     try:
-        seed_database()
         yield
     finally:
-        pass
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
 
 
 app = FastAPI(lifespan=lifespan)

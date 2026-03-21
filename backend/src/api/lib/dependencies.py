@@ -57,3 +57,30 @@ def get_user_dependency(request_session: RequestSessionDep, session: SessionDep)
 
 
 UserDep = Annotated[UserTable, Depends(get_user_dependency)]
+
+
+def get_optional_user_dependency(
+    request_session: RequestSessionDep, session: SessionDep
+) -> UserTable | None:
+    if request_session is None:
+        return None
+    return session.scalar(
+        select(UserTable)
+        .join(AuthenticationSessionTable)
+        .where(AuthenticationSessionTable.id == request_session.session_id)
+    )
+
+
+OptionalUserDep = Annotated[UserTable | None, Depends(get_optional_user_dependency)]
+
+
+def get_admin_dependency(user: UserDep) -> UserTable:
+    if not user.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required.",
+        )
+    return user
+
+
+AdminDep = Annotated[UserTable, Depends(get_admin_dependency)]

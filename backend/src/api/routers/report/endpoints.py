@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, status
-from sqlmodel import insert
+from sqlmodel import insert, select, update, col
 from sqlalchemy.exc import IntegrityError
 
 from .schemas import (
@@ -7,8 +7,11 @@ from .schemas import (
     PostReportResponseSchema,
 )
 from ...lib.dependencies import SessionDep, UserDep
-from ....database.tables import ReportsTable
+from ....database.tables import ReportsTable, ListingTable
 from ...lib.consts import RouterTag
+from ....configuration import LOGGER
+
+REPORT_HIDE_THRESHOLD = 3
 
 router = APIRouter(prefix="/reports")
 _router = APIRouter()
@@ -37,6 +40,29 @@ def create_report(
         raise
     if new_report is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Failed to create report.")
+
+    # Increment report_count and auto-hide if threshold reached
+    listing_stmt = select(ListingTable).where(col(ListingTable.id) == report_data.listing_id)
+    listing = session.scalar(listing_stmt)
+    if listing is not None:
+        new_count = listing.report_count + 1
+        hide = new_count >= REPORT_HIDE_THRESHOLD
+        update_stmt = (
+            update(ListingTable)
+            .where(col(ListingTable.id) == report_data.listing_id)
+            .values(report_count=new_count, is_hidden=hide)
+        )
+        session.execute(update_stmt)
+
+    LOGGER.warning(
+        "report_created",
+        extra={
+            "reporter_id": user.id,
+            "listing_id": report_data.listing_id,
+            "reason": report_data.reason,
+        },
+    )
+
     return PostReportResponseSchema(report=new_report)
 
 

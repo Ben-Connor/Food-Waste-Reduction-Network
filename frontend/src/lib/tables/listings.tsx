@@ -1,9 +1,9 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ArrowUpDown } from "lucide-react"
+import { ArrowUpDown, ImageOff } from "lucide-react"
 import { Link } from "@tanstack/react-router"
-import { BackendListing, ListingStatus, ListingCategory, Allergen } from "../types"
+import { BackendListing, ListingStatus, ListingCategory, Allergen, DietaryCategory } from "../types"
 
 export const STATUS_LABELS: Record<ListingStatus, string> = {
     [ListingStatus.AVAILABLE]: "Available",
@@ -44,21 +44,44 @@ export const ALLERGEN_LABELS: Record<Allergen, string> = {
     [Allergen.SESAME]: "Sesame",
     [Allergen.SOYBEANS]: "Soybeans",
     [Allergen.SULPHITES]: "Sulphites",
+    [Allergen.UNKNOWN]: "Unknown",
+}
+
+export const DIETARY_CATEGORY_LABELS: Record<DietaryCategory, string> = {
+    [DietaryCategory.ORGANIC]: "Organic",
+    [DietaryCategory.VEGAN]: "Vegan",
+    [DietaryCategory.HALAL]: "Halal",
+    [DietaryCategory.VEGETARIAN]: "Vegetarian",
+    [DietaryCategory.PESCATARIAN]: "Pescatarian",
+    [DietaryCategory.KOSHER]: "Kosher",
+    [DietaryCategory.GLUTEN_FREE]: "Gluten-Free",
+    [DietaryCategory.DAIRY_FREE]: "Dairy-Free",
+    [DietaryCategory.NUT_FREE]: "Nut-Free",
+    [DietaryCategory.NONE]: "None",
 }
 
 export const listingColumns: ColumnDef<BackendListing>[] = [
     {
         accessorKey: "imageUrl",
         header: "Image",
-        cell: ({ row }) => (
-            <div className="pl-3">
-                <img
-                    src={row.getValue("imageUrl")}
-                    alt={row.original.title}
-                    className="w-16 h-16 object-cover rounded-md"
-                />
-            </div>
-        ),
+        cell: ({ row }) => {
+            const imageUrl = row.getValue("imageUrl") as string | null
+            return (
+                <div className="pl-3">
+                    {imageUrl ? (
+                        <img
+                            src={imageUrl}
+                            alt={row.original.title}
+                            className="w-16 h-16 object-cover rounded-md"
+                        />
+                    ) : (
+                        <div className="w-16 h-16 rounded-md bg-muted flex items-center justify-center">
+                            <ImageOff className="h-6 w-6 text-muted-foreground" />
+                        </div>
+                    )}
+                </div>
+            )
+        },
         enableSorting: false,
     },
     {
@@ -92,9 +115,9 @@ export const listingColumns: ColumnDef<BackendListing>[] = [
         ),
     },
     {
-        accessorKey: "approximateLocation",
-        header: "Location",
-        cell: ({ row }) => <div className="pl-3 text-sm">{row.getValue("approximateLocation")}</div>,
+        accessorKey: "postcode",
+        header: "Postcode",
+        cell: ({ row }) => <div className="pl-3 text-sm">{row.getValue("postcode")}</div>,
     },
     {
         accessorKey: "quantityDescription",

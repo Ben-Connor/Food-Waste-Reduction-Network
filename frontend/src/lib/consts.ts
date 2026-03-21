@@ -1,4 +1,4 @@
-import { IconList, IconClipboardList, IconMessage } from "@tabler/icons-react"
+import { IconList, IconClipboardList, IconMessage, IconChartBar, IconShieldCheck } from "@tabler/icons-react"
 import { Sidebar } from "./types"
 
 export enum RouteUrl {
@@ -8,6 +8,9 @@ export enum RouteUrl {
     MY_LISTINGS = "/my-listings/",
     MESSAGES = "/messages/",
     LOGIN = "/login",
+    TERMS = "/terms",
+    SAFETY = "/safety",
+    STATS = "/stats",
 }
 
 export const SIDEBAR = {
@@ -21,11 +24,24 @@ export const SIDEBAR = {
             title: "My Listings",
             url: RouteUrl.MY_LISTINGS,
             icon: IconClipboardList,
+            requiresAuth: true,
         },
         {
             title: "Messages",
             url: RouteUrl.MESSAGES,
             icon: IconMessage,
+            requiresAuth: true,
+        },
+        {
+            title: "Statistics",
+            url: RouteUrl.STATS,
+            icon: IconChartBar,
+            adminOnly: true,
+        },
+        {
+            title: "Safety Guidelines",
+            url: RouteUrl.SAFETY,
+            icon: IconShieldCheck,
         },
     ],
 } satisfies Sidebar

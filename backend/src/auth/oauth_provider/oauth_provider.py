@@ -48,6 +48,10 @@ class OAuthProvider[TUserSchema: OAuthUserSchema, TUser: OAuthUser[TUserSchema]]
         return None
 
     @property
+    def user_emails_url(self) -> str | None:
+        return None
+
+    @property
     def scopes(self) -> list[str]:
         return []
 
@@ -72,11 +76,21 @@ class OAuthProvider[TUserSchema: OAuthUserSchema, TUser: OAuthUser[TUserSchema]]
         return cast(RedirectResponse, await self._app.authorize_redirect(request))  # type: ignore[no-untyped-call]
 
     @abstractmethod
-    def build_oauth_user(self, schema: dict[str, Any]) -> TUser: ...
+    def build_oauth_user(
+        self, schema: dict[str, Any], emails: list[dict[str, Any]] | None = None
+    ) -> TUser: ...
 
     async def get_oauth_user(self, request: Request) -> TUser:
         token = await self._app.authorize_access_token(request)  # type: ignore[no-untyped-call]
         if self.user_url is None:
             return self.build_oauth_user(token["userinfo"])
         response = cast(Response, await self._app.get(self.user_url, token=token))  # type: ignore[no-untyped-call]
-        return self.build_oauth_user(response.json())
+        user_data = response.json()
+        emails: list[dict[str, Any]] | None = None
+        if self.user_emails_url is not None:
+            emails_response = cast(
+                Response,
+                await self._app.get(self.user_emails_url, token=token),  # type: ignore[no-untyped-call]
+            )
+            emails = emails_response.json()
+        return self.build_oauth_user(user_data, emails)

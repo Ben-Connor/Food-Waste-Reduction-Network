@@ -3,7 +3,12 @@ from datetime import datetime
 from .lib import api_output_schema
 from .schemas import APISchema
 from ....database.tables import ListingTable
-from ....lib.models.lib.consts import ListingCategory, ListingStatus, Allergen
+from ....lib.models.lib.consts import (
+    Allergen,
+    DietaryCategory,
+    ListingCategory,
+    ListingStatus,
+)
 
 
 @api_output_schema(ListingTable)
@@ -22,5 +27,5 @@ class ListingAPIUpdateSchema(APISchema):
     status: ListingStatus | None = None
     allergens: list[Allergen] | None = None
     allergen_notes: str | None = None
-    dietary_info: str | None = None
+    dietary_categories: list[DietaryCategory] | None = None
     image_url: str | None = None

@@ -68,6 +68,16 @@ def get_conversations(
     session: SessionDep,
     user: UserDep,
 ) -> GetConversationsResponseSchema:
+    blocked_ids = set(
+        session.scalars(
+            select(UserBlockTable.blocked_id).where(UserBlockTable.blocker_id == user.id)
+        ).all()
+    ) | set(
+        session.scalars(
+            select(UserBlockTable.blocker_id).where(UserBlockTable.blocked_id == user.id)
+        ).all()
+    )
+
     partner_id_expr = case(
         (MessageTable.sender_id == user.id, MessageTable.receiver_id),
         else_=MessageTable.sender_id,
@@ -97,6 +107,8 @@ def get_conversations(
     conversations: list[ConversationSummarySchema] = []
     for msg in latest_messages:
         partner_user_id = msg.receiver_id if msg.sender_id == user.id else msg.sender_id
+        if partner_user_id in blocked_ids:
+            continue
         partner = session.scalar(select(UserTable).where(UserTable.id == partner_user_id))
         if partner is None:
             continue
@@ -133,6 +145,25 @@ def get_conversation(
     partner = session.scalar(select(UserTable).where(UserTable.id == partner_id))
     if partner is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found.")
+
+    block_exists = session.scalar(
+        select(UserBlockTable).where(
+            or_(
+                and_(
+                    UserBlockTable.blocker_id == user.id,
+                    UserBlockTable.blocked_id == partner_id,
+                ),
+                and_(
+                    UserBlockTable.blocker_id == partner_id,
+                    UserBlockTable.blocked_id == user.id,
+                ),
+            )
+        )
+    )
+    if block_exists is not None:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, detail="Cannot view messages with this user."
+        )
 
     messages = session.scalars(
         select(MessageTable)
