@@ -13,7 +13,9 @@ const api = ky.create({
                             toast.error("You must be logged in.", { icon: "🔒" })
                         }
                     } else if (response.status === 403) {
-                        toast.error("You don't have sufficient permissions.", { icon: "🚫" })
+                        if (request.method !== "GET") {
+                            toast.error("You don't have sufficient permissions.", { icon: "🚫" })
+                        }
                     } else if (response.status >= 500) {
                         toast.error("A server error occurred. Please try again later.")
                     } else if (request.method !== "GET" && response.status >= 400) {

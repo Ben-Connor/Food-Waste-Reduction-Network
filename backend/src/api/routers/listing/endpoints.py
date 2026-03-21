@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Query
 from typing import Annotated
-from sqlmodel import select, update, insert, delete, col
+from sqlmodel import select, update, insert, delete, col, or_, and_
 from sqlalchemy import func
 
 from .schemas import (
@@ -39,8 +39,10 @@ def get_listings(
     selection = select(ListingTable)
 
     if user is not None:
-        blocked_subquery = select(UserBlockTable.blocked_id).where(
-            UserBlockTable.blocker_id == user.id
+        blocked_subquery = (
+            select(UserBlockTable.blocked_id)
+            .where(UserBlockTable.blocker_id == user.id)
+            .union(select(UserBlockTable.blocker_id).where(UserBlockTable.blocked_id == user.id))
         )
         selection = selection.where(col(ListingTable.lister_id).notin_(blocked_subquery))
 
@@ -91,6 +93,25 @@ def get_listing(
     listing = session.scalar(selection)
     if listing is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Listing not found.")
+
+    if user is not None and listing.lister_id != user.id:
+        block_exists = session.scalar(
+            select(UserBlockTable).where(
+                or_(
+                    and_(
+                        UserBlockTable.blocker_id == user.id,
+                        UserBlockTable.blocked_id == listing.lister_id,
+                    ),
+                    and_(
+                        UserBlockTable.blocker_id == listing.lister_id,
+                        UserBlockTable.blocked_id == user.id,
+                    ),
+                )
+            )
+        )
+        if block_exists is not None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Listing not found.")
+
     if user is None or (listing.lister_id != user.id and listing.reserved_by != user.id):
         listing.pickup_instructions = ""
     return GetListingResponseSchema(listing=listing)

@@ -112,6 +112,30 @@ def test_mark_messages_read_wrong_user(
     assert data.updated_count == 0
 
 
+def test_get_conversations_excludes_blocked_user(
+    client: TestClient, session: BegunSession, user: UserTable
+) -> None:
+    other_user = insert_user(session, USER_002)
+    insert_message(session, MESSAGE_001, sender_id=user.id, receiver_id=other_user.id)
+    insert_block(session, blocker_id=user.id, blocked_id=other_user.id)
+
+    response = client.get("api/v1/messages/")
+    assert response.status_code == status.HTTP_200_OK
+    data = GetConversationsResponseSchema.model_validate(response.json())
+    assert len(data.conversations) == 0
+
+
+def test_get_conversation_blocked_returns_403(
+    client: TestClient, session: BegunSession, user: UserTable
+) -> None:
+    other_user = insert_user(session, USER_002)
+    insert_message(session, MESSAGE_001, sender_id=user.id, receiver_id=other_user.id)
+    insert_block(session, blocker_id=user.id, blocked_id=other_user.id)
+
+    response = client.get(f"api/v1/messages/{other_user.id}")
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
 def test_send_message_unauthenticated(
     unauthenticated_client: TestClient, session: BegunSession
 ) -> None:

@@ -23,9 +23,7 @@ const CreateListingPage = () => {
             toast.success("Listing posted successfully.")
             navigate({ to: RouteUrl.LISTINGS.toString() })
         },
-        onError: () => {
-            toast.error("Failed to create listing. Please check your input and try again.")
-        },
+        onError: () => {},
     })
 
     return (

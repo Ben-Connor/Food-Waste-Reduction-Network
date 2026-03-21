@@ -14,7 +14,7 @@ from src.database import BegunSession
 from src.database.tables import ListingTable, UserTable
 
 from ..lib.consts import LISTING_001, USER_002
-from ..lib.queries import insert_listing, insert_user
+from ..lib.queries import insert_block, insert_listing, insert_user
 
 
 def test_get_listing(client: TestClient, listing: ListingTable) -> None:
@@ -228,3 +228,27 @@ def test_hidden_listings_excluded_from_feed(
     data = GetListingsResponseSchema.model_validate(response.json())
     listing_ids = [listing.id for listing in data.listings]
     assert hidden_listing.id not in listing_ids
+
+
+def test_get_listings_hides_listings_from_user_who_blocked_you(
+    client: TestClient, session: BegunSession, user: UserTable
+) -> None:
+    other_user = insert_user(session, USER_002)
+    insert_listing(session, LISTING_001, lister_id=other_user.id)
+    insert_block(session, blocker_id=other_user.id, blocked_id=user.id)
+
+    response = client.get("api/v1/listings/")
+    assert response.status_code == status.HTTP_200_OK
+    data = GetListingsResponseSchema.model_validate(response.json())
+    assert len(data.listings) == 0
+
+
+def test_get_listing_blocked_returns_404(
+    client: TestClient, session: BegunSession, user: UserTable
+) -> None:
+    other_user = insert_user(session, USER_002)
+    other_listing = insert_listing(session, LISTING_001, lister_id=other_user.id)
+    insert_block(session, blocker_id=other_user.id, blocked_id=user.id)
+
+    response = client.get(f"api/v1/listings/{other_listing.id}")
+    assert response.status_code == status.HTTP_404_NOT_FOUND

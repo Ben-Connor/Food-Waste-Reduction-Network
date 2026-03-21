@@ -96,9 +96,7 @@ const ListingPage = () => {
             queryClient.invalidateQueries({ queryKey: [QueryKey.USER, listing?.listerId] })
             toast.success("Rating submitted successfully.")
         },
-        onError: () => {
-            toast.error("Failed to submit rating.")
-        },
+        onError: () => {},
     })
 
     if (isLoading) {

@@ -287,7 +287,7 @@ export const ListingDisplay = ({
                                             await blockUser(listing.listerId)
                                             toast.success("User blocked. Their listings will no longer appear in your feed.")
                                         } catch {
-                                            toast.error("Failed to block user.")
+                                            // Global handler shows API detail
                                         }
                                     }}
                                 >
@@ -311,7 +311,7 @@ export const ListingDisplay = ({
                                             await reportListing(listing.id, reason)
                                             toast.success("Listing reported. Our moderators will review it shortly.")
                                         } catch {
-                                            toast.error("Failed to report listing.")
+                                            // Global handler shows API detail
                                         }
                                     }}
                                 >

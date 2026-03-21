@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState, useRef, useEffect, useCallback } from "react"
 import { useShallow } from "zustand/react/shallow"
+import { HTTPError } from "ky"
 
 import { QueryKey } from "@/lib/consts"
 import { useUserStore } from "@/lib/stores/user"
@@ -44,11 +45,12 @@ const MessagesPage = () => {
         refetchInterval: 5000,
     })
 
-    const { data: messages = [], isLoading: messagesLoading } = useQuery({
+    const { data: messages = [], isLoading: messagesLoading, error: messagesError } = useQuery({
         queryKey: [QueryKey.MESSAGES, selectedPartnerId],
         queryFn: () => getConversation(selectedPartnerId!),
         enabled: !!user && selectedPartnerId !== null,
         refetchInterval: 3000,
+        retry: false,
     })
 
     const sendMutation = useMutation({
@@ -81,6 +83,13 @@ const MessagesPage = () => {
             }
         }
     }, [messages, selectedPartnerId, user])
+
+    useEffect(() => {
+        if (messagesError instanceof HTTPError && messagesError.response.status === 403) {
+            setSelectedPartnerId(null)
+            queryClient.invalidateQueries({ queryKey: [QueryKey.CONVERSATIONS] })
+        }
+    }, [messagesError, queryClient])
 
     // WebSocket for real-time updates
     useEffect(() => {
@@ -211,7 +220,7 @@ const MessagesPage = () => {
                                             setSelectedPartnerId(null)
                                             queryClient.invalidateQueries({ queryKey: [QueryKey.CONVERSATIONS] })
                                         } catch {
-                                            toast.error("Failed to block user.")
+                                            // Global handler shows API detail
                                         }
                                     }}
                                 >
