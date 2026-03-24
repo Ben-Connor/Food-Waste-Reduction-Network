@@ -43,7 +43,7 @@ export const ListingsTable = ({ data, filterNodes, columns }: ListingsTableProps
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
     // Default the imageUrl column to hidden
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
-        imageUrl: false,
+        imageUrl: true,
     })
     const navigate = useNavigate()
 
