@@ -135,7 +135,7 @@ def seed_database() -> None:
                 dietary_categories=[
                     DietaryCategory.VEGETARIAN,
                     DietaryCategory.GLUTEN_FREE,
-                    Allergen.TREE_NUTS,
+                    DietaryCategory.NUT_FREE,
                 ],
                 image_url="https://i2-prod.walesonline.co.uk/incoming/article23308902.ece/ALTERNATES/s615b/0_cathedral.jpg",
                 safety_questionnaire_completed=True,
@@ -303,7 +303,6 @@ def seed_database() -> None:
                 dietary_categories=[
                     DietaryCategory.VEGETARIAN,
                     DietaryCategory.GLUTEN_FREE,
-                    Allergen.PEANUTS,
                 ],
                 image_url="https://resourcewebsite.singoo.cc/attachment/68d6318675a9c.jpg",
                 safety_questionnaire_completed=True,
