@@ -1,14 +1,15 @@
 import { RouteUrl, QueryKey } from "@/lib/consts"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
-import { useState, useMemo } from "react"
+import { useState, useMemo, lazy, Suspense } from "react"
 import { getListings, LocationFilter } from "@/lib/queries/listing"
 import { ListingsTable } from "@/components/listings/listings-table"
 import { ListingCategory, Allergen, DietaryCategory } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { IconFilter, IconPlus } from "@tabler/icons-react"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { IconFilter, IconPlus, IconTable, IconMap } from "@tabler/icons-react"
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -21,6 +22,11 @@ import { ALLERGEN_LABELS, CATEGORY_LABELS, DIETARY_CATEGORY_LABELS } from "@/lib
 import { toast } from "sonner"
 import { useUserStore } from "@/lib/stores/user"
 import { useShallow } from "zustand/react/shallow"
+
+// Lazy-loaded so Leaflet does not inflate the default (table) view's bundle.
+const ListingsMap = lazy(() =>
+    import("@/components/listings/listings-map").then(m => ({ default: m.ListingsMap })),
+)
 
 export const Route = createFileRoute(RouteUrl.LISTINGS)({
     component: () => <ListingsPage />,
@@ -58,6 +64,23 @@ const RADIUS_OPTIONS: { label: string; value: number }[] = [
     { label: "10 miles", value: 10 },
 ]
 
+// Permissive UK postcode format check — catches obvious typos before the geocoder call.
+const UK_POSTCODE_REGEX = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i
+
+type ListingsView = "table" | "map"
+
+const activeFilterLabel = <T extends string>(
+    defaultLabel: string,
+    singularPrefix: string,
+    pluralLabel: string,
+    selectedValues: T[],
+    valueLabels: Record<T, string>,
+): string => {
+    if (selectedValues.length === 0) return defaultLabel
+    if (selectedValues.length === 1) return `${singularPrefix}: ${valueLabels[selectedValues[0]]}`
+    return `${selectedValues.length} ${pluralLabel}`
+}
+
 const ListingsPage = () => {
     const user = useUserStore(useShallow(state => state.user))
     const [categoryFilters, setCategoryFilters] = useState<ListingCategory[]>([])
@@ -67,6 +90,15 @@ const ListingsPage = () => {
     const [locationFilter, setLocationFilter] = useState<LocationFilter | undefined>()
     const [postcodeInput, setPostcodeInput] = useState("")
     const [radiusMiles, setRadiusMiles] = useState(2)
+    // Component-local only. No persistence — study-determinism requires every participant
+    // to start in the same view, and a reload must not reveal prior state.
+    const [view, setView] = useState<ListingsView>("table")
+
+    const postcodeError = useMemo<string | null>(() => {
+        if (postcodeInput.trim() === "") return null
+        if (UK_POSTCODE_REGEX.test(postcodeInput.trim())) return null
+        return "Enter a valid UK postcode (e.g. BA2 7AY)."
+    }, [postcodeInput])
 
     const { data: listings = [] } = useQuery({
         queryKey: [QueryKey.LISTINGS, locationFilter],
@@ -139,7 +171,7 @@ const ListingsPage = () => {
                 <DropdownMenuTrigger asChild>
                     <Button variant="outline">
                         <IconFilter className="mr-2 h-4 w-4" />
-                        {categoryFilters.length === 0 ? "Category" : `${categoryFilters.length} Categories`}
+                        {activeFilterLabel("Category", "Category", "Categories", categoryFilters, CATEGORY_LABELS)}
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56">
@@ -161,7 +193,7 @@ const ListingsPage = () => {
                 <DropdownMenuTrigger asChild>
                     <Button variant="outline">
                         <IconFilter className="mr-2 h-4 w-4" />
-                        {allergenFilters.length === 0 ? "Exclude Allergens" : `${allergenFilters.length} Excluded`}
+                        {activeFilterLabel("Exclude Allergens", "Exclude", "Excluded", allergenFilters, ALLERGEN_LABELS)}
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56 max-h-[300px] overflow-y-auto">
@@ -183,11 +215,14 @@ const ListingsPage = () => {
                 <DropdownMenuTrigger asChild>
                     <Button variant="outline">
                         <IconFilter className="mr-2 h-4 w-4" />
-                        {dietaryFilters.length === 0 ? "Dietary" : `${dietaryFilters.length} Dietary`}
+                        {activeFilterLabel("Dietary Preferences", "Dietary", "Dietary Preferences", dietaryFilters, DIETARY_CATEGORY_LABELS)}
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 max-h-[300px] overflow-y-auto">
-                    <DropdownMenuLabel>Filter by Dietary Category</DropdownMenuLabel>
+                <DropdownMenuContent className="w-64 max-h-[360px] overflow-y-auto">
+                    <DropdownMenuLabel>Dietary Preferences</DropdownMenuLabel>
+                    <p className="px-2 pb-2 text-xs text-muted-foreground">
+                        Show only items suitable for this diet (e.g. Gluten-Free, Vegan). Use &quot;Exclude Allergens&quot; to hide items containing a specific allergen.
+                    </p>
                     <DropdownMenuSeparator />
                     {Object.entries(DIETARY_CATEGORY_LABELS).map(([value, text]) => (
                         <DropdownMenuCheckboxItem
@@ -219,7 +254,23 @@ const ListingsPage = () => {
         <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6 w-full">
             <h1 className="text-2xl font-bold tracking-tight">Available Listings</h1>
 
-            <div className="flex w-full justify-end">
+            <div className="flex w-full items-center justify-between gap-3">
+                <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    value={view}
+                    onValueChange={(next) => { if (next === "table" || next === "map") setView(next) }}
+                    aria-label="Listings view"
+                >
+                    <ToggleGroupItem value="table" aria-label="Table view">
+                        <IconTable className="mr-2 h-4 w-4" />
+                        Table
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="map" aria-label="Map view">
+                        <IconMap className="mr-2 h-4 w-4" />
+                        Map
+                    </ToggleGroupItem>
+                </ToggleGroup>
                 {user ? (
                     <Link to="/listings/create">
                         <Button variant="default" size="sm">
@@ -237,15 +288,20 @@ const ListingsPage = () => {
 
             <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
                 <h2 className="text-sm font-semibold">Filter by Distance</h2>
-                <div className="flex flex-col sm:flex-row gap-3 items-end">
-                    <div className="flex flex-col gap-1 flex-1">
+                <div className="flex flex-col sm:flex-row gap-3 items-start">
+                    <div className="flex flex-col gap-1 flex-1 w-full">
                         <label className="text-xs text-muted-foreground">Your postcode</label>
                         <Input
                             placeholder="e.g. BA2 7AY"
                             value={postcodeInput}
                             onChange={(e) => setPostcodeInput(e.target.value)}
-                            onKeyDown={(e) => { if (e.key === "Enter") void handlePostcodeSubmit() }}
+                            onKeyDown={(e) => { if (e.key === "Enter" && !postcodeError) void handlePostcodeSubmit() }}
+                            aria-invalid={postcodeError !== null}
+                            aria-describedby={postcodeError ? "postcode-error" : undefined}
                         />
+                        {postcodeError && (
+                            <p id="postcode-error" className="text-xs text-destructive">{postcodeError}</p>
+                        )}
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="text-xs text-muted-foreground">Radius</label>
@@ -260,17 +316,23 @@ const ListingsPage = () => {
                             </SelectContent>
                         </Select>
                     </div>
-                    <Button variant="default" onClick={() => void handlePostcodeSubmit()}>
-                        Search
-                    </Button>
-                    <Button variant="outline" onClick={handleUseMyLocation}>
-                        Use My Location
-                    </Button>
-                    {locationFilter && (
-                        <Button variant="ghost" onClick={handleClearLocation}>
-                            Clear
+                    <div className="flex gap-2 items-end pt-5">
+                        <Button
+                            variant="default"
+                            onClick={() => void handlePostcodeSubmit()}
+                            disabled={postcodeError !== null}
+                        >
+                            Search
                         </Button>
-                    )}
+                        <Button variant="outline" onClick={handleUseMyLocation}>
+                            Use My Location
+                        </Button>
+                        {locationFilter && (
+                            <Button variant="ghost" onClick={handleClearLocation}>
+                                Clear
+                            </Button>
+                        )}
+                    </div>
                 </div>
                 {locationFilter && (
                     <p className="text-xs text-muted-foreground">
@@ -279,7 +341,17 @@ const ListingsPage = () => {
                 )}
             </div>
 
-            <ListingsTable data={filteredListings} filterNodes={filterNodes} />
+            {view === "table" ? (
+                <ListingsTable data={filteredListings} filterNodes={filterNodes} />
+            ) : (
+                <Suspense fallback={<div className="min-h-[600px] w-full animate-pulse rounded-xl border bg-card" />}>
+                    <ListingsMap
+                        listings={filteredListings}
+                        filterNodes={filterNodes}
+                        locationFilter={locationFilter}
+                    />
+                </Suspense>
+            )}
         </div>
     )
 }
