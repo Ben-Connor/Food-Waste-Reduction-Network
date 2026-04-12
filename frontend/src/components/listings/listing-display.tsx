@@ -239,15 +239,24 @@ export const ListingDisplay = ({
                     ) : (
                         <div className="flex flex-col gap-3 w-full">
                             {isReserved && isReserver ? (
-                                <Button
-                                    variant="outline"
-                                    size="lg"
-                                    className="w-full text-lg h-14 transition-all active:scale-95"
-                                    disabled={isUnreserving}
-                                    onClick={onUnreserve}
-                                >
-                                    {isUnreserving ? "Cancelling..." : "Cancel Reservation"}
-                                </Button>
+                                <div className="flex flex-col gap-3 rounded-xl border border-green-300 bg-green-50 p-4 dark:border-green-900 dark:bg-green-950/30">
+                                    <div className="flex items-center gap-2 text-green-800 dark:text-green-300">
+                                        <Check className="h-5 w-5 shrink-0" />
+                                        <span className="text-base font-semibold">Reserved for you</span>
+                                    </div>
+                                    <p className="text-sm text-green-800/90 dark:text-green-300/90">
+                                        Your reservation is confirmed. Follow the pickup instructions above to collect.
+                                    </p>
+                                    <Button
+                                        variant="outline"
+                                        size="lg"
+                                        className="w-full h-12 transition-all active:scale-95"
+                                        disabled={isUnreserving}
+                                        onClick={onUnreserve}
+                                    >
+                                        {isUnreserving ? "Cancelling..." : "Cancel Reservation"}
+                                    </Button>
+                                </div>
                             ) : (
                                 <Button
                                     size="lg"

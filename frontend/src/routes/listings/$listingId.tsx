@@ -49,9 +49,11 @@ const ListingPage = () => {
     const reserveMutation = useMutation({
         mutationFn: reserveListing,
         onSuccess: () => {
+            // Invalidate both the list and the specific listing so the in-page
+            // confirmation state reflects post-reservation backend data immediately.
             queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS] })
+            queryClient.invalidateQueries({ queryKey: [QueryKey.LISTINGS, listingId] })
             toast.success("Item reserved successfully.")
-            navigate({ to: RouteUrl.LISTINGS.toString() })
         }
     })
 
